@@ -100,3 +100,7 @@ prioriza legibilidade e observabilidade em vez de desempenho máximo; ver
 "Trabalhos futuros" em `docs/PT/technical-specification.md`.
 
 **Licença:** CC0 1.0 Universal — consulte [`LICENSE`](LICENSE).
+
+## Roadmap
+
+Planned refactorings and improvements: [roadmap/](roadmap/README.md).
