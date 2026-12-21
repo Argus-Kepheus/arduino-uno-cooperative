@@ -762,8 +762,6 @@ def check_ci_workflow(toolchain: dict) -> None:
     text = CI_WORKFLOW_PATH.read_text(encoding="utf-8")
     required_fragments = (
         "name: Repository validation",
-        "push:",
-        "pull_request:",
         "workflow_dispatch:",
         "permissions:",
         "contents: read",
@@ -784,6 +782,11 @@ def check_ci_workflow(toolchain: dict) -> None:
     for fragment in required_fragments:
         if fragment not in text:
             fail(f"CI workflow missing required fragment: {fragment}")
+
+    # The workflow is manual-only by maintainer decision (commit 6efcf44).
+    for trigger in ("push:", "pull_request:", "schedule:"):
+        if re.search(rf"^\s*{trigger}", text, re.MULTILINE):
+            fail(f"CI workflow must stay manual-only; remove trigger: {trigger}")
 
     if toolchain.get("arduino_cli", {}).get("version") not in text:
         # The workflow intentionally reads the version dynamically rather than

@@ -69,8 +69,8 @@ Os diagnósticos manuais de Wokwi/hardware continuam separados em
 
 ## Integração contínua
 
-O workflow `.github/workflows/repository-validation.yml` executa em `push`,
-`pull_request` e `workflow_dispatch`. Ele verifica todos os artefatos
+O workflow `.github/workflows/repository-validation.yml` é somente manual
+(`workflow_dispatch`): não roda em `push` nem em `pull_request`. Ele verifica todos os artefatos
 gerados, executa o validador estático e compila de fato o firmware integrado
 para `arduino:avr:uno` usando o toolchain pinado de
 `config/toolchain.json`.
