@@ -542,6 +542,96 @@ def check_generated_documentation(
             )
 
 
+def section_structures(text: str) -> dict[str, dict[str, int]]:
+    """Count the structural elements of each semantic section.
+
+    Prose may differ between languages; lists, checklists, tables and code
+    blocks must not, because a missing item is missing content.
+    """
+    structures: dict[str, dict[str, int]] = {}
+    matches = list(SECTION_PATTERN.finditer(text))
+    for index, match in enumerate(matches):
+        end = (
+            matches[index + 1].start()
+            if index + 1 < len(matches)
+            else len(text)
+        )
+        counts = {
+            "headings": 0,
+            "list items": 0,
+            "checklist items": 0,
+            "table rows": 0,
+            "code blocks": 0,
+            "code lines": 0,
+        }
+        in_code = False
+        for line in text[match.end():end].splitlines():
+            if line.startswith("```"):
+                if not in_code:
+                    counts["code blocks"] += 1
+                in_code = not in_code
+            elif in_code:
+                counts["code lines"] += 1
+            elif re.match(r"#{1,6} ", line):
+                counts["headings"] += 1
+            elif re.match(r"\s*- \[[ xX]\] ", line):
+                counts["checklist items"] += 1
+            elif re.match(r"\s*(?:[-*]|\d+\.) ", line):
+                counts["list items"] += 1
+            elif line.startswith("|"):
+                counts["table rows"] += 1
+        structures[match.group(1).strip()] = counts
+    return structures
+
+
+def structure_differences(canonical: str, translation: str) -> list[str]:
+    """Describe structural differences between two language versions."""
+    expected = section_structures(canonical)
+    actual = section_structures(translation)
+    return [
+        f"section {section!r} has {actual[section][kind]} {kind}, "
+        f"expected {count}"
+        for section, counts in expected.items()
+        if section in actual
+        for kind, count in counts.items()
+        if actual[section][kind] != count
+    ]
+
+
+def check_documentation_structure(metadata: dict) -> None:
+    canonical = metadata.get("canonical_language")
+    for spec in metadata.get("documents", {}).values():
+        paths = spec.get("paths", {})
+        source = ROOT / str(paths.get(canonical))
+        if not source.is_file():
+            continue
+        source_text = source.read_text(encoding="utf-8")
+        for language, relative in paths.items():
+            path = ROOT / str(relative)
+            if language == canonical or not path.is_file():
+                continue
+            for difference in structure_differences(
+                source_text, path.read_text(encoding="utf-8")
+            ):
+                fail(f"{relative}: {difference} as in {paths[canonical]}")
+
+
+def check_ci_documentation(metadata: dict) -> None:
+    """Documents that describe the workflow must state that it is manual."""
+    documents = [ROOT / "README.md", ROOT / "tools" / "README.md"]
+    for spec in metadata.get("documents", {}).values():
+        documents.extend(ROOT / str(path) for path in spec.get("paths", {}).values())
+    for path in documents:
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        if CI_WORKFLOW_PATH.name in text and "workflow_dispatch" not in text:
+            fail(
+                f"{path.relative_to(ROOT)} describes the CI workflow without "
+                "stating that it is manual only (workflow_dispatch)"
+            )
+
+
 def check_documentation_parity(metadata: dict) -> None:
     if metadata.get("schema_version") != "1.0":
         fail("docs/metadata.json: expected schema_version 1.0")
@@ -886,8 +976,11 @@ def main() -> int:
 
     if docs_metadata:
         check_documentation_parity(docs_metadata)
+        check_documentation_structure(docs_metadata)
+        check_ci_documentation(docs_metadata)
 
     check_diagnostics_semantics()
+    check_automated_tests_semantics()
 
     print("arduino-uno-cooperative repository validation")
     print(f"Errors: {len(ERRORS)}")

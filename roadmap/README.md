@@ -19,7 +19,6 @@ This folder does not authorize a change by itself.
 
 | Item | Status |
 | --- | --- |
-| [Extend the repository validator](validator-coverage.md) | Planned, 2026-12-27 |
 | [Name the display pipeline stages](display-stage-names.md) | Planned, 2026-12-27 |
 | [Add the Spanish documentation](spanish-documentation.md) | Planned, 2026-12-27 |
 | [Future work in the technical specification](../docs/EN/technical-specification.md#11-future-work) | Open list kept in the specification |

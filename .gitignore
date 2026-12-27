@@ -31,3 +31,7 @@ report/*.nav
 report/*.snm
 report/*.vrb
 report/*.xdv
+
+# Python bytecode
+__pycache__/
+*.pyc

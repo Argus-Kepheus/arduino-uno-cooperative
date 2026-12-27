@@ -83,6 +83,9 @@ The repository validator rejects:
 - an incorrect `doc-id` or language marker;
 - EN/PT revision drift;
 - a missing, extra, duplicated or reordered required semantic section;
+- a section whose number of headings, list items, checklist items, table rows or
+  code lines differs from the canonical English document;
+- a description of the CI workflow that does not state that it is manual only;
 - a metadata path that does not cover every maintained language.
 
 ## Generated technical regions

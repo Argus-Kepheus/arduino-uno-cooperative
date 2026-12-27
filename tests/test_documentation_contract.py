@@ -11,6 +11,7 @@ TOOLS = ROOT / "tools"
 sys.path.insert(0, str(TOOLS))
 
 from generate_docs import render_file, replace_region, target_files
+from validate_repository import structure_differences
 
 
 HEADER_PATTERNS = {
@@ -61,6 +62,20 @@ class DocumentationContractTests(unittest.TestCase):
                     for match in SECTION_PATTERN.finditer(text)
                 ]
                 self.assertEqual(spec["required_sections"], sections, relative)
+
+    def test_translations_keep_the_canonical_structure(self) -> None:
+        canonical = self.metadata["canonical_language"]
+        for spec in self.metadata["documents"].values():
+            source = (ROOT / spec["paths"][canonical]).read_text(encoding="utf-8")
+            for relative in spec["paths"].values():
+                text = (ROOT / relative).read_text(encoding="utf-8")
+                self.assertEqual([], structure_differences(source, text), relative)
+
+    def test_condensed_translation_is_reported(self) -> None:
+        source = "<!-- section: a -->\n## A\n\n- one\n- two\n"
+        condensed = "<!-- section: a -->\n## A\n\none and two\n"
+        self.assertEqual([], structure_differences(source, source))
+        self.assertEqual(1, len(structure_differences(source, condensed)))
 
     def test_generated_document_regions_round_trip_exactly(self) -> None:
         for relative, language, names in target_files():

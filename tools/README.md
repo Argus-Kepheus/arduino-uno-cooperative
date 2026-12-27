@@ -157,6 +157,9 @@ The validator checks:
 - exact Arduino CLI/core pinning and deterministic reproducible build-profile rendering;
 - multilingual documentation parity from `docs/metadata.json` (document IDs,
   language markers, shared revisions and semantic-section sequence);
+- equal numbers of headings, list items, checklist items, table rows and code
+  lines in each semantic section across languages;
+- documents that describe the CI workflow state that it is manual only;
 - byte-exact generated documentation regions from canonical `config/` data;
 - manual-diagnostic inventory/order under `diagnostics/` and separation from
   automated host-side `tests/`;
