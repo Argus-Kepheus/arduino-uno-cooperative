@@ -16,9 +16,13 @@ report/
     └── front-cover.png
 ```
 
-O relatório atual não depende de nenhuma figura externa. A pasta `figures/`
-guarda `front-cover.png`, a captura do circuito no Wokwi usada no
-[`README.md`](../README.md) da raiz.
+O relatório usa `figures/front-cover.png`, a captura do circuito no Wokwi, que
+também aparece no [`README.md`](../README.md) da raiz.
+
+A revisão atual é a 2, de 27 de dezembro de 2026. O relatório é um retrato do
+projeto na data da capa; a documentação atualizada continuamente fica em
+[`docs/`](../docs/README.md). Ao publicar uma nova revisão, atualize a data, o
+histórico de revisões e o PDF no mesmo commit.
 
 ## Compilação no PowerShell
 

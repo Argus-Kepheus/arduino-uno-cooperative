@@ -19,6 +19,7 @@
 \usepackage{array}
 \usepackage{enumitem}
 \usepackage{xcolor}
+\usepackage{graphicx}
 \usepackage{listings}
 \usepackage{xurl}
 \usepackage{hyperref}
@@ -81,7 +82,8 @@
 \newcommand{\ProjectTitle}{Arduino Uno Cooperative}
 \newcommand{\AuthorWebsite}{https://argus-kepheus.github.io/sergio-cordero-calvimontes/\#home}
 \newcommand{\AuthorName}{\href{\AuthorWebsite}{Sergio Cordero Calvimontes}}
-\newcommand{\RevisionDate}{19 de agosto de 2026}
+\newcommand{\RevisionDate}{27 de dezembro de 2026}
+\newcommand{\FirstRevisionDate}{19 de agosto de 2026}
 
 \begin{document}
 
@@ -104,6 +106,8 @@
   \end{tabular}
   \vfill
   {\large \RevisionDate\par}
+  \vspace{0.3cm}
+  {Revisão 2 (primeira versão: \FirstRevisionDate)\par}
 \end{titlepage}
 
 \tableofcontents
@@ -134,12 +138,23 @@ Os objetivos principais são:
   \item observar tempo de callback, atraso, overruns, passagens e SRAM;
   \item operar simultaneamente LEDs, botões, serial, OLED e TFT;
   \item usar o próprio limite do ATmega328P como elemento do experimento;
-  \item manter uma implementação-base legível para comparações futuras.
+  \item manter uma implementação-base legível para comparações futuras;
+  \item manter configuração, código, circuito e documentação consistentes e verificáveis.
 \end{itemize}
 
 \section{Plataforma e distribuição de recursos}
 
-A Tabela~\ref{tab:pinagem} apresenta a pinagem consolidada.
+A Figura~\ref{fig:circuito} mostra o circuito simulado no Wokwi, e a
+Tabela~\ref{tab:pinagem} apresenta a pinagem consolidada.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/front-cover.png}
+\caption{Circuito simulado no Wokwi: Arduino Uno R3, seis LEDs azuis, LED verde,
+três botões, LED laranja de atividade dos displays, LED amarelo de heartbeat,
+OLED SSD1306 e TFT ILI9341.}
+\label{fig:circuito}
+\end{figure}
 
 \begin{table}[htbp]
 \centering
@@ -169,7 +184,7 @@ A5/SCL & OLED SSD1306 \\
 \end{table}
 
 A UART permanece preservada em D0/D1. O OLED utiliza o periférico I2C/TWI de
-hardware. A TFT mantém fisicamente D11 como MOSI e D13 como SCK, porém utiliza o
+hardware a 400 kHz, no endereço \texttt{0x3C}. A TFT mantém fisicamente D11 como MOSI e D13 como SCK, porém utiliza o
 caminho de SPI por software da biblioteca Adafruit. Essa decisão permite manter
 D12 como GPIO de saída para o indicador laranja.
 
@@ -180,6 +195,7 @@ D12 como GPIO de saída para o indicador laranja.
 Cada tarefa é descrita por um ponteiro de função, próximo instante de execução e
 período. A estrutura é propositalmente pequena:
 
+\noindent\begin{minipage}{\linewidth}
 \begin{lstlisting}
 struct Task {
     TaskCallback callback;
@@ -187,6 +203,7 @@ struct Task {
     uint16_t periodMs;
 };
 \end{lstlisting}
+\end{minipage}
 
 Não existem pilhas privadas por tarefa. Uma tarefa executa até retornar; somente
 então outra pode ser atendida. Por isso, callbacks longos são tratados como um
@@ -205,6 +222,14 @@ Se um callback ou outra atividade atrasar o sistema a ponto de uma tarefa perder
 uma ou mais liberações, essas liberações são descartadas. O escalonador não
 executa múltiplos callbacks em rajada para recuperar o passado. A quantidade
 descartada alimenta a métrica \texttt{OVR}.
+
+\subsection{Acesso direto às portas}
+
+A alternância dos LEDs azuis e do heartbeat e a leitura dos botões usam
+diretamente os registradores \texttt{PORTD}, \texttt{PORTC} e \texttt{PINC}.
+Esses acessos ficam restritos a \texttt{avr\_fast\_io.h}. O cabeçalho gerado
+\texttt{avr\_contracts.h} contém verificações \texttt{static\_assert} que
+interrompem a compilação se a pinagem deixar de corresponder às portas esperadas.
 
 \section{Tarefas da aplicação}
 
@@ -293,13 +318,72 @@ configuração integrada abaixo de 400 bytes sem nova revisão. A aplicação ev
 buffers. Estados pequenos são representados por máscaras e filas circulares de
 tamanho fixo.
 
+\section{Configuração e artefatos gerados}
+
+Os fatos técnicos do projeto têm uma única fonte: quatro arquivos JSON na pasta
+\texttt{config/}. A Tabela~\ref{tab:config} resume o conteúdo de cada um.
+
+\begin{table}[htbp]
+\centering
+\caption{Fontes canônicas de configuração.}
+\label{tab:config}
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\toprule
+Arquivo & Conteúdo \\
+\midrule
+\texttt{hardware.json} & componentes, pinagem, barramentos e alimentação \\
+\texttt{runtime.json} & períodos, debounce, taxa serial e margens de SRAM \\
+\texttt{avr.json} & microcontrolador, escalonador e contratos de acesso às portas \\
+\texttt{toolchain.json} & versões do Arduino CLI, do core AVR e das bibliotecas \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Scripts Python na pasta \texttt{tools/} geram, a partir dessas fontes, os
+cabeçalhos \texttt{project\_config.h} e \texttt{avr\_contracts.h}, a lista
+\texttt{libraries.txt} e as tabelas técnicas da documentação. O Arduino não
+interpreta JSON em tempo de execução: o firmware recebe apenas constantes de
+compilação.
+
+O script \texttt{tools/build\_firmware.py} compila o firmware em um perfil
+isolado, com versões fixas do core e das bibliotecas. O arquivo
+\texttt{sketch.ino} permanece na raiz para uso direto no Wokwi.
+
+\section{Documentação multilíngue}
+
+A documentação técnica atualizada fica em \texttt{docs/}, em inglês, português e
+espanhol. O inglês é o idioma canônico, e os demais são traduções mantidas. Os
+três idiomas compartilham os mesmos documentos, seções e números de revisão. O
+validador também compara a quantidade de itens de lista, linhas de tabela e
+linhas de código de cada seção.
+
+Este relatório é um retrato do projeto na data da capa. Em caso de divergência,
+prevalecem os arquivos de \texttt{config/} e a documentação em \texttt{docs/}.
+
 \section{Validação}
 
-A pasta \texttt{tests/} contém sketches isolados destinados ao Wokwi web. Eles
-não constituem testes automatizados do firmware integrado; servem para isolar
-fiação, displays, botões e o escalonador. O arquivo
-\texttt{docs/PT/validation-checklist.md} contém o roteiro de aceitação da versão
-integrada.
+A validação combina evidências de naturezas diferentes:
+
+\begin{description}
+  \item[Validador estático:] \texttt{tools/validate\_repository.py} verifica a
+    consistência entre configuração, artefatos gerados, firmware, circuito do
+    Wokwi e documentação;
+  \item[Testes automatizados:] a pasta \texttt{tests/} contém testes em Python,
+    executados no computador, para os geradores, a documentação e as fronteiras
+    do código-fonte;
+  \item[Diagnósticos manuais:] a pasta \texttt{diagnostics/} contém dez sketches
+    independentes, para o Wokwi ou o hardware, que isolam fiação, displays,
+    botões e escalonador;
+  \item[Integração contínua:] um workflow do GitHub Actions, acionado somente de
+    forma manual, executa as verificações anteriores que são automáticas e
+    compila o firmware;
+  \item[Aceitação integrada:] \texttt{docs/PT/validation-checklist.md} contém o
+    roteiro de aceitação da versão integrada.
+\end{description}
+
+As verificações automáticas não comprovam o comportamento no Wokwi nem em uma
+placa física. Essa evidência depende dos diagnósticos manuais e do roteiro de
+aceitação.
 
 Os cenários essenciais incluem operação a 125 ms com ambos os displays e serial
 ativos, uso rápido dos três botões, geração de eventos suficiente para circular
@@ -310,9 +394,9 @@ o console, travessia do overflow modular e execução prolongada de pelo menos
 
 A versão-base não pretende ser a implementação de maior desempenho possível.
 Permanecem abertos para trabalhos futuros: comparação com \texttt{TaskScheduler}
-e AceRoutine, redistribuição de pinos para recuperar SPI de hardware, acesso
-direto a registradores \texttt{PORT}, watchdog, prioridades, medição de jitter,
-high-water mark real de pilha e persistência em EEPROM.
+e AceRoutine, redistribuição de pinos para recuperar SPI de hardware, watchdog,
+prioridades, medição de jitter por tarefa, high-water mark real de pilha e
+persistência em EEPROM.
 
 Manter esses itens fora da versão-base é intencional: o projeto precisa primeiro
 fornecer um ponto de referência legível, instrumentado e reproduzível contra o
@@ -326,5 +410,15 @@ um sistema operacional ou de abstrações de alto nível, a aplicação torna
 explícitos o escalonamento, os atrasos, o consumo de SRAM e a degradação quando
 prazos são perdidos. A arquitetura-base fica, assim, adequada tanto à simulação
 no Wokwi quanto a futuras comparações de implementação no ATmega328P.
+
+\section*{Histórico de revisões}
+\addcontentsline{toc}{section}{Histórico de revisões}
+
+\begin{description}
+  \item[Revisão 1, \FirstRevisionDate:] primeira versão do relatório.
+  \item[Revisão 2, \RevisionDate:] inclui o circuito, o acesso direto às portas,
+    a configuração canônica e a documentação multilíngue; atualiza a validação e
+    os trabalhos futuros.
+\end{description}
 
 \end{document}

@@ -20,8 +20,8 @@ Esta carpeta contiene la documentación técnica multilingüe mantenida de
 - Technical configuration facts remain canonical under `config/`; the
   documentation explains them but does not become a competing configuration
   source.
-- `report/` remains a historical/academic snapshot and is outside the live
-  documentation parity contract.
+- `report/` is a dated snapshot, updated only by explicit revisions, and is
+  outside the live documentation parity contract.
 
 The machine-readable contract is [`metadata.json`](metadata.json).
 
@@ -141,5 +141,5 @@ governed by `tests/metadata.json` and executed non-interactively in CI.
 Manual diagnostics and automated tests are different evidence layers and must
 not be mixed.
 
-Historical paths inside `report/` are not rewritten; the report remains a
-snapshot of the repository state that existed when it was authored.
+The report under `report/` describes the repository state at the date on its
+cover. It changes only through a new dated revision, not with every edit here.
