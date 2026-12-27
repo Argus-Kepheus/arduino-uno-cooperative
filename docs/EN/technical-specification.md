@@ -1,6 +1,6 @@
 <!-- doc-id: technical-specification -->
 <!-- language: EN -->
-<!-- content-revision: 3 -->
+<!-- content-revision: 4 -->
 
 # Technical Specification
 
@@ -134,11 +134,19 @@ limited.
 <!-- section: acceptance-criteria -->
 ## 10. Acceptance criteria
 
-The baseline must compile for Uno R3, run eleven cooperative tasks, preserve six
-independent LEDs and all six periods, keep non-blocking debounce, operate TFT,
-OLED, and serial simultaneously, expose the specified metrics, remain above the
-SRAM threshold, stay responsive at 125 ms, survive modular-clock rollover, and
-remain stable during an extended integrated run.
+The baseline must:
+
+- compile for Arduino Uno R3;
+- run eleven cooperative tasks;
+- keep the six LEDs independent;
+- honor the six intervals;
+- keep debounce non-blocking;
+- operate TFT, OLED, and serial simultaneously;
+- expose all specified metrics;
+- keep SRAM above the minimum threshold;
+- remain responsive at the 125 ms interval;
+- cross the modular-clock overflow without failure;
+- remain stable during an extended integrated run.
 
 <!-- section: future-work -->
 ## 11. Future work

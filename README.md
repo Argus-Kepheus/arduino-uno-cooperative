@@ -103,4 +103,4 @@ prioriza legibilidade e observabilidade em vez de desempenho máximo; ver
 
 ## Roadmap
 
-Planned refactorings and improvements: [roadmap/](roadmap/README.md).
+Refatorações e melhorias planejadas: [roadmap/](roadmap/README.md).

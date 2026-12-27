@@ -1,6 +1,6 @@
 <!-- doc-id: scheduler -->
 <!-- language: PT -->
-<!-- content-revision: 2 -->
+<!-- content-revision: 3 -->
 
 # Escalonador Cooperativo
 
@@ -26,12 +26,12 @@ struct Task {
 | Contrato | Valor canônico |
 |---|---|
 | Capacidade | 11 |
-| Tick | uint16_t / 16 bit |
+| Tick | uint16_t / 16 bits |
 | Faixa modular | 65536 ms |
 | Meia-faixa assinada | 32768 ms |
 | Maior período configurado | 4000 ms |
-| Política de escalonamento | fixed-rate |
-| Política de liberações perdidas | skip missed releases; do not execute catch-up bursts |
+| Política de escalonamento | taxa fixa |
+| Política de liberações perdidas | descartar liberações perdidas; não executar rajadas de recuperação |
 <!-- END GENERATED: scheduler-summary -->
 
 <!-- section: modular-clock -->

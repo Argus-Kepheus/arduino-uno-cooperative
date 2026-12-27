@@ -19,7 +19,6 @@ This folder does not authorize a change by itself.
 
 | Item | Status |
 | --- | --- |
-| [Harmonize the English and Portuguese documents](language-harmonization.md) | Planned, 2026-12-27 |
 | [Extend the repository validator](validator-coverage.md) | Planned, 2026-12-27 |
 | [Name the display pipeline stages](display-stage-names.md) | Planned, 2026-12-27 |
 | [Add the Spanish documentation](spanish-documentation.md) | Planned, 2026-12-27 |

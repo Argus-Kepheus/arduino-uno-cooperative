@@ -1,6 +1,6 @@
 <!-- doc-id: project-overview -->
 <!-- language: PT -->
-<!-- content-revision: 2 -->
+<!-- content-revision: 3 -->
 
 # arduino-uno-cooperative
 
@@ -21,15 +21,15 @@ A simulação inicial é destinada ao **Wokwi no navegador**.
 | Propriedade | Valor canônico |
 |---|---|
 | Placa | Arduino Uno R3 |
-| MCU / clock | ATmega328P / 16 MHz |
+| MCU / relógio | ATmega328P / 16 MHz |
 | Tarefas registradas | 11 |
 | LEDs azuis | D2–D7 (6) |
 | Botões | A0 / A1 / A2 |
 | LED verde | D8 |
 | LED de atividade dos displays | D12 |
 | Heartbeat do escalonador | A3 |
-| TFT | software SPI: D9/D10/D11/D13 |
-| OLED | hardware I2C: A4/SDA, A5/SCL |
+| TFT | SPI por software: D9/D10/D11/D13 |
+| OLED | I2C de hardware: A4/SDA, A5/SCL |
 | UART | D0/RX, D1/TX |
 | Bibliotecas | Adafruit GFX Library 1.12.6, Adafruit ILI9341 1.6.3, Adafruit BusIO 1.17.4, SSD1306Ascii 1.3.5 |
 <!-- END GENERATED: baseline-summary -->

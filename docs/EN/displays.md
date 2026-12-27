@@ -1,6 +1,6 @@
 <!-- doc-id: displays -->
 <!-- language: EN -->
-<!-- content-revision: 3 -->
+<!-- content-revision: 4 -->
 
 # Display Subsystem
 
@@ -25,17 +25,21 @@ The architecture fixes option A:
 The TFT follows the software-SPI path summarized above, preserving the
 hardware-MISO pin for the orange activity LED.
 
-To compensate for CPU cost, the firmware keeps no TFT framebuffer, avoids
-`fillScreen()` during normal operation, advances each graph by only one
-column, splits updates into stages, caches text values to avoid unnecessary
-redraws, and uses a fixed circular event queue.
+To compensate for CPU cost, the firmware:
+
+- keeps no TFT framebuffer;
+- does not use `fillScreen()` during normal operation;
+- advances each graph by only one column per sample;
+- splits the update into stages;
+- caches text fields and does not redraw unchanged values;
+- limits the console to a fixed circular queue.
 
 <!-- section: ssd1306 -->
 ## SSD1306
 
-The OLED uses the hardware-I2C configuration summarized above.
-`SSD1306Ascii` avoids a 1024-byte framebuffer and presents a compact
-diagnostic view.
+The OLED uses the hardware-I2C configuration summarized above. The
+`SSD1306Ascii` library avoids reserving a 1024-byte framebuffer and keeps a
+compact diagnostic panel.
 
 <!-- section: visual-snapshot -->
 ## Visual snapshot

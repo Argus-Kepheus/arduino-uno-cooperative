@@ -38,6 +38,25 @@ def replace_region(text: str, name: str, body: str) -> str:
     return text[:start] + region(name, body) + text[finish:]
 
 
+# Configuration values that appear as text inside localized tables. A value
+# without a translation raises KeyError instead of leaking English silently.
+VALUE_TRANSLATIONS = {
+    "PT": {
+        "software SPI": "SPI por software",
+        "hardware I2C": "I2C de hardware",
+        "I2C (hardware)": "I2C (hardware)",
+        "fixed-rate": "taxa fixa",
+        "skip missed releases; do not execute catch-up bursts":
+            "descartar liberações perdidas; não executar rajadas de recuperação",
+        "enabled": "ativado",
+    },
+}
+
+
+def localize(language: str, value: str) -> str:
+    return value if language == "EN" else VALUE_TRANSLATIONS[language][value]
+
+
 def baseline_summary(language: str, h: dict, r: dict, a: dict, t: dict) -> str:
     c = h["components"]
     b = h["buses"]
@@ -45,7 +64,7 @@ def baseline_summary(language: str, h: dict, r: dict, a: dict, t: dict) -> str:
         "EN": ("Property", "Canonical value", "Board", "MCU / clock", "Registered tasks",
                "Blue LEDs", "Buttons", "Green LED", "Display-activity LED",
                "Scheduler heartbeat", "TFT", "OLED", "UART", "Libraries"),
-        "PT": ("Propriedade", "Valor canônico", "Placa", "MCU / clock", "Tarefas registradas",
+        "PT": ("Propriedade", "Valor canônico", "Placa", "MCU / relógio", "Tarefas registradas",
                "LEDs azuis", "Botões", "LED verde", "LED de atividade dos displays",
                "Heartbeat do escalonador", "TFT", "OLED", "UART", "Bibliotecas"),
     }[language]
@@ -59,8 +78,8 @@ def baseline_summary(language: str, h: dict, r: dict, a: dict, t: dict) -> str:
         (labels[7], c["green_led"]["arduino_pin"]),
         (labels[8], c["status_leds"]["display_idle"]["arduino_pin"]),
         (labels[9], c["status_leds"]["scheduler_heartbeat"]["arduino_pin"]),
-        (labels[10], f"software SPI: {b['tft_spi']['dc']['arduino_pin']}/{b['tft_spi']['cs']['arduino_pin']}/{b['tft_spi']['mosi']['arduino_pin']}/{b['tft_spi']['sck']['arduino_pin']}"),
-        (labels[11], f"hardware I2C: {b['oled_i2c']['sda']['arduino_pin']}/SDA, {b['oled_i2c']['scl']['arduino_pin']}/SCL"),
+        (labels[10], f"{localize(language, 'software SPI')}: {b['tft_spi']['dc']['arduino_pin']}/{b['tft_spi']['cs']['arduino_pin']}/{b['tft_spi']['mosi']['arduino_pin']}/{b['tft_spi']['sck']['arduino_pin']}"),
+        (labels[11], f"{localize(language, 'hardware I2C')}: {b['oled_i2c']['sda']['arduino_pin']}/SDA, {b['oled_i2c']['scl']['arduino_pin']}/SCL"),
         (labels[12], f"{b['uart0']['rx']['arduino_pin']}/RX, {b['uart0']['tx']['arduino_pin']}/TX"),
         (labels[13], lib_text),
     ]
@@ -124,12 +143,13 @@ def display_summary(language: str, h: dict, r: dict) -> str:
         f"endereço {oled['address_hex']}; {b['oled_i2c']['frequency_hz'] // 1000} kHz; atualização {r['displays']['oled_refresh_period_ms']} ms; alimentação {oled['supply_v']} V"
     )
     tft_wiring = f"D/C {b['tft_spi']['dc']['arduino_pin']}, CS {b['tft_spi']['cs']['arduino_pin']}, MOSI {b['tft_spi']['mosi']['arduino_pin']}, SCK {b['tft_spi']['sck']['arduino_pin']}"
+    oled_interface = f"{oled['interface']} ({b['oled_i2c']['mode']})"
     oled_wiring = f"SDA {b['oled_i2c']['sda']['arduino_pin']}, SCL {b['oled_i2c']['scl']['arduino_pin']}"
     return "\n".join([
         f"| {h1[0]} | {h1[1]} | {h1[2]} | {h1[3]} |",
         "|---|---|---|---|",
-        f"| ILI9341 | {tft['interface']} | {tft_wiring} | {tft_geometry} |",
-        f"| SSD1306 | {oled['interface']} ({b['oled_i2c']['mode']}) | {oled_wiring} | {oled_geometry} |",
+        f"| ILI9341 | {localize(language, tft['interface'])} | {tft_wiring} | {tft_geometry} |",
+        f"| SSD1306 | {localize(language, oled_interface)} | {oled_wiring} | {oled_geometry} |",
     ])
 
 
@@ -144,12 +164,12 @@ def scheduler_summary(language: str, r: dict, a: dict) -> str:
     ]
     rows = [
         ("Capacity" if language == "EN" else "Capacidade", f"{s['maximum_tasks']}"),
-        ("Tick" if language == "EN" else "Tick", f"{s['tick_type']} / {s['tick_bits']} bit"),
+        ("Tick" if language == "EN" else "Tick", f"{s['tick_type']} / {s['tick_bits']} bits"),
         ("Modular range" if language == "EN" else "Faixa modular", f"{s['modular_range_ms']} ms"),
         ("Signed half-range" if language == "EN" else "Meia-faixa assinada", f"{s['signed_comparison_half_range_ms']} ms"),
         ("Longest configured period" if language == "EN" else "Maior período configurado", f"{max(periods)} ms"),
-        ("Scheduling policy" if language == "EN" else "Política de escalonamento", r["scheduler"]["scheduling_policy"]),
-        ("Missed-release policy" if language == "EN" else "Política de liberações perdidas", r["scheduler"]["missed_release_policy"]),
+        ("Scheduling policy" if language == "EN" else "Política de escalonamento", localize(language, r["scheduler"]["scheduling_policy"])),
+        ("Missed-release policy" if language == "EN" else "Política de liberações perdidas", localize(language, r["scheduler"]["missed_release_policy"])),
     ]
     header = ("Contract", "Canonical value") if language == "EN" else ("Contrato", "Valor canônico")
     lines = [f"| {header[0]} | {header[1]} |", "|---|---|"]
@@ -209,7 +229,7 @@ def runtime_summary(language: str, h: dict, r: dict, a: dict) -> str:
         (labels[1], f"{buttons['main']['pressed_level']} / {buttons['main']['released_level']}"),
         (labels[2], f"{r['buttons']['scan_period_ms']} ms"),
         (labels[3], f"{r['buttons']['debounce_ms']} ms"),
-        (labels[4], labels[10] if not r["buttons"]["auto_repeat"] else "enabled"),
+        (labels[4], labels[10] if not r["buttons"]["auto_repeat"] else localize(language, "enabled")),
         (labels[5], f"{a['microcontroller']['sram_bytes']} bytes"),
         (labels[6], f">= {r['sram_policy']['target_free_bytes']} bytes"),
         (labels[7], f">= {r['sram_policy']['minimum_free_bytes']} bytes"),

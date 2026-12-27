@@ -1,6 +1,6 @@
 <!-- doc-id: validation-checklist -->
 <!-- language: EN -->
-<!-- content-revision: 1 -->
+<!-- content-revision: 2 -->
 
 # Validation Checklist
 
@@ -38,7 +38,10 @@
 ## Scheduler
 
 - [ ] A3 heartbeat remains visible.
-- [ ] `PASS/s`, `MAX CALLBACK`, `MAX LATE`, and `OVR` update.
+- [ ] `PASS/s` updates.
+- [ ] `MAX CALLBACK` updates.
+- [ ] `MAX LATE` updates.
+- [ ] `OVR` is observable.
 - [ ] The system crosses `65535 ms -> 0 ms` without stopping or bursting tasks.
 
 <!-- section: tft -->
@@ -54,7 +57,8 @@
 <!-- section: oled -->
 ## OLED
 
-- [ ] Uses A4/SDA and A5/SCL at `0x3C`.
+- [ ] Uses A4/SDA and A5/SCL.
+- [ ] Address is `0x3C`.
 - [ ] Shows compact diagnostics.
 - [ ] Refreshes at about 1 Hz.
 - [ ] Missing OLED does not stop the application.
@@ -70,7 +74,13 @@
 <!-- section: sram -->
 ## SRAM
 
-Record compiled static SRAM, initial `SRAM FREE`, and `RAM LOW`.
+Record:
+
+```text
+Compiled static SRAM:
+Initial SRAM FREE:
+RAM LOW:
+```
 
 - [ ] RAM LOW remains >= 400 bytes.
 - [ ] Preferably RAM LOW remains >= 512 bytes.

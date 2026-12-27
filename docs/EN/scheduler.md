@@ -1,6 +1,6 @@
 <!-- doc-id: scheduler -->
 <!-- language: EN -->
-<!-- content-revision: 2 -->
+<!-- content-revision: 3 -->
 
 # Cooperative Scheduler
 
@@ -26,7 +26,7 @@ struct Task {
 | Contract | Canonical value |
 |---|---|
 | Capacity | 11 |
-| Tick | uint16_t / 16 bit |
+| Tick | uint16_t / 16 bits |
 | Modular range | 65536 ms |
 | Signed half-range | 32768 ms |
 | Longest configured period | 4000 ms |
@@ -71,8 +71,13 @@ artificial lateness.
 <!-- section: instrumentation -->
 ## Instrumentation
 
-The scheduler records callback busy time per window, scheduler passes, maximum
-callback duration, maximum lateness, and missed releases.
+The scheduler records:
+
+- total callback time per window;
+- number of passes;
+- longest callback;
+- largest lateness;
+- number of missed releases.
 
 <!-- section: registration-order -->
 ## Registration order

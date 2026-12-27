@@ -13,7 +13,7 @@
   },
   "documents": {
     "project-overview": {
-      "content_revision": 2,
+      "content_revision": 3,
       "paths": {
         "EN": "docs/EN/README.md",
         "PT": "docs/PT/README.md"
@@ -41,7 +41,7 @@
       ]
     },
     "displays": {
-      "content_revision": 3,
+      "content_revision": 4,
       "paths": {
         "EN": "docs/EN/displays.md",
         "PT": "docs/PT/displays.md"
@@ -72,7 +72,7 @@
       ]
     },
     "scheduler": {
-      "content_revision": 2,
+      "content_revision": 3,
       "paths": {
         "EN": "docs/EN/scheduler.md",
         "PT": "docs/PT/scheduler.md"
@@ -90,7 +90,7 @@
       ]
     },
     "technical-specification": {
-      "content_revision": 3,
+      "content_revision": 4,
       "paths": {
         "EN": "docs/EN/technical-specification.md",
         "PT": "docs/PT/technical-specification.md"
@@ -112,7 +112,7 @@
       ]
     },
     "validation-checklist": {
-      "content_revision": 1,
+      "content_revision": 2,
       "paths": {
         "EN": "docs/EN/validation-checklist.md",
         "PT": "docs/PT/validation-checklist.md"

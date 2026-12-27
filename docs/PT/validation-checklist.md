@@ -1,6 +1,6 @@
 <!-- doc-id: validation-checklist -->
 <!-- language: PT -->
-<!-- content-revision: 1 -->
+<!-- content-revision: 2 -->
 
 # Checklist de Validação
 

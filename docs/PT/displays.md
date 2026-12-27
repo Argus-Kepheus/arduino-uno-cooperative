@@ -1,6 +1,6 @@
 <!-- doc-id: displays -->
 <!-- language: PT -->
-<!-- content-revision: 3 -->
+<!-- content-revision: 4 -->
 
 # Subsistema de Displays
 
@@ -15,7 +15,7 @@ A arquitetura fixa a alternativa A:
 <!-- BEGIN GENERATED: display-summary -->
 | Display | Interface | Ligações canônicas | Geometria / temporização |
 |---|---|---|---|
-| ILI9341 | software SPI | D/C D9, CS D10, MOSI D11, SCK D13 | 240×320 nativo; rotação 1 -> 320×240 lógico; alimentação 5 V |
+| ILI9341 | SPI por software | D/C D9, CS D10, MOSI D11, SCK D13 | 240×320 nativo; rotação 1 -> 320×240 lógico; alimentação 5 V |
 | SSD1306 | I2C (hardware) | SDA A4, SCL A5 | 128×64; endereço 0x3C; 400 kHz; atualização 1000 ms; alimentação 5 V |
 <!-- END GENERATED: display-summary -->
 
@@ -45,7 +45,7 @@ diagnóstico compacto.
 ## Snapshot visual
 
 Uma amostra de métricas é copiada para `displaySnapshot`. Todas as etapas de um
-mesmo ciclo utilizam essa cópia; amostras mais novas esperam o ciclo terminar.
+mesmo ciclo utilizam essa cópia imutável; amostras mais novas esperam o ciclo terminar.
 
 <!-- section: display-activity-led -->
 ## LED laranja
