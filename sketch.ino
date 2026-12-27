@@ -40,11 +40,24 @@ bool mainButtonPressed = false;
 bool oledAvailable = false;
 
 
+// Display pipeline stages, in execution order. Each scheduler release of
+// serviceDisplays() runs one stage; DISPLAY_STAGE_COUNT must remain last.
+enum DisplayStage : uint8_t {
+  STAGE_BUSY_GRAPH,
+  STAGE_RAM_GRAPH,
+  STAGE_STATUS_ROW,
+  STAGE_RESOURCE_ROW,
+  STAGE_TIMING_ROW,
+  STAGE_OLED,
+  DISPLAY_STAGE_COUNT
+};
+
+
 // Display pipeline state.
 uint8_t metricsRevision = 0;
 uint8_t displayedRevision = 0;
 uint8_t displayTargetRevision = 0;
-uint8_t displayStage = 0;
+uint8_t displayStage = STAGE_BUSY_GRAPH;
 bool displayCycleActive = false;
 
 
@@ -235,7 +248,7 @@ void serviceDisplays() {
   /*
    * Start one coherent display cycle from an immutable metrics snapshot.
    *
-   * If sampleMetrics() executes while the six display stages are being
+   * If sampleMetrics() executes while the display stages are being
    * processed, that newer snapshot waits until the current cycle finishes.
    */
 
@@ -252,7 +265,7 @@ void serviceDisplays() {
 
 
     displayStage =
-        0;
+        STAGE_BUSY_GRAPH;
 
 
     displayCycleActive =
@@ -266,7 +279,7 @@ void serviceDisplays() {
 
 
       // TFT graph: APP BUSY
-      case 0:
+      case STAGE_BUSY_GRAPH:
 
         tftDashboard.updateBusyGraph(
             displaySnapshot.appBusyPercent);
@@ -275,7 +288,7 @@ void serviceDisplays() {
 
 
       // TFT graph: free SRAM
-      case 1:
+      case STAGE_RAM_GRAPH:
 
         tftDashboard.updateRamGraph(
             displaySnapshot.freeRamBytes);
@@ -284,7 +297,7 @@ void serviceDisplays() {
 
 
       // TFT row: interval, button, APP BUSY
-      case 2:
+      case STAGE_STATUS_ROW:
 
         tftDashboard.updateStatusRow(
             displaySnapshot,
@@ -295,7 +308,7 @@ void serviceDisplays() {
 
 
       // TFT row: SRAM, passes/s, max callback
-      case 3:
+      case STAGE_RESOURCE_ROW:
 
         tftDashboard.updateResourceRow(
             displaySnapshot);
@@ -304,7 +317,7 @@ void serviceDisplays() {
 
 
       // TFT row: lateness, overruns, minimum sampled SRAM
-      case 4:
+      case STAGE_TIMING_ROW:
 
         tftDashboard.updateTimingRow(
             displaySnapshot);
@@ -313,7 +326,7 @@ void serviceDisplays() {
 
 
       // Compact OLED diagnostic panel
-      case 5:
+      case STAGE_OLED:
 
         if (oledAvailable) {
 
@@ -330,7 +343,7 @@ void serviceDisplays() {
     ++displayStage;
 
 
-    if (displayStage >= 6) {
+    if (displayStage >= DISPLAY_STAGE_COUNT) {
 
       displayedRevision =
           displayTargetRevision;
