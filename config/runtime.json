@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "authority": {
     "status": "canonical",
-    "domain": "runtime timing, scheduler periods, debounce policy, blink-speed policy, serial rate and operational SRAM margins",
+    "domain": "runtime timing, scheduler periods, debounce policy, blink-speed policy, serial rate, watchdog policy and operational SRAM margins",
     "baseline_commit": "c77129ee002ab68e510465770d4d8eaa45cd6b19",
     "provenance": [
       "project_config.h",
@@ -52,6 +52,10 @@
     "heartbeat_period_ms": 100,
     "scheduling_policy": "fixed-rate",
     "missed_release_policy": "skip missed releases; do not execute catch-up bursts"
+  },
+  "watchdog": {
+    "enabled": true,
+    "timeout_ms": 1000
   },
   "sram_policy": {
     "target_free_bytes": 512,

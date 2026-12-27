@@ -22,6 +22,7 @@ which explores the same idea with MicroPython and `asyncio` on an ESP32.
   drawing does not hold up the other tasks for a full redraw.
 - Live metrics on both displays and on the serial port: busy time, free SRAM,
   scheduler passes per second, longest callback, lateness, and missed releases.
+- Automatic restart by the hardware watchdog if a task never returns.
 - Correct operation when the 16-bit millisecond clock wraps around.
 
 <!-- section: reuse -->
@@ -34,7 +35,9 @@ your own project, including commercial ones, without asking or giving credit.
 |---|---|
 | A cooperative scheduler | `cooperative_scheduler.h`, `avr_contracts.h`, `project_config.h` |
 | Non-blocking button debounce | `button_debounce.h` (no other project files) |
-| Runtime metrics and free-SRAM estimate | `metrics.h` and the three scheduler files |
+| Real minimum of free SRAM (stack high-water mark) | `stack_monitor.h` (no other project files) |
+| Automatic restart after a hang | `watchdog.h`, `project_config.h` |
+| Runtime metrics | `metrics.h`, `stack_monitor.h` and the three scheduler files |
 | Isolated tests for each part of the circuit | the sketches in [`diagnostics/`](diagnostics/README.md) |
 
 A complete sketch that uses only the scheduler:

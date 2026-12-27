@@ -25,7 +25,17 @@ Check that GitHub shows C++ instead of Python. The rules are in
 `.gitattributes`, but GitHub had not recalculated the statistics when this was
 written. If it still shows Python, review those rules.
 
-## 3. Release 1.0
+## 3. Baseline tag
+
+The maintainer approved a tag for the original baseline, but that session could
+not push tags:
+
+```text
+git tag -a baseline-2026-12-27 306c274 -m "Baseline before the watchdog and stack high-water mark"
+git push origin baseline-2026-12-27
+```
+
+## 4. Release 1.0
 
 Proposed, not yet approved: confirm the version and the notes with the
 maintainer before publishing. Do it after the

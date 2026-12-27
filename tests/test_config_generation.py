@@ -34,6 +34,12 @@ class ConfigGenerationTests(unittest.TestCase):
         actual = (ROOT / "project_config.h").read_text(encoding="utf-8")
         self.assertEqual(expected, actual)
 
+    def test_unsupported_watchdog_timeout_is_rejected(self) -> None:
+        runtime = copy.deepcopy(self.runtime)
+        runtime["watchdog"]["timeout_ms"] = 1500
+        with self.assertRaisesRegex(ValueError, "Unsupported watchdog timeout"):
+            render_project_config(self.hardware, runtime, self.avr)
+
     def test_avr_contracts_match_repository_artifact(self) -> None:
         expected = render_avr_contracts(self.hardware, self.runtime, self.avr)
         actual = (ROOT / "avr_contracts.h").read_text(encoding="utf-8")

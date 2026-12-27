@@ -1,6 +1,6 @@
 <!-- doc-id: architecture -->
 <!-- language: EN -->
-<!-- content-revision: 5 -->
+<!-- content-revision: 6 -->
 
 # Firmware Architecture
 
@@ -38,6 +38,9 @@ timekeeping and UART, but they are not the application architecture.
 - **Inputs (`button_debounce.h`)**: debouncing and edge events.
 - **Instrumentation (`metrics.h`)**: APP BUSY, SRAM, PASS/s, MAX CALLBACK,
   MAX LATE, and OVR.
+- **Memory (`stack_monitor.h`)**: fills the free SRAM with a pattern at startup
+  and counts what the stack never overwrote.
+- **Recovery (`watchdog.h`)**: hardware watchdog, fed once per scheduler pass.
 - **Presentation**: `display_activity.h`, `oled_status.h`, `tft_dashboard.h`.
 - **Canonical configuration**: `config/*.json` owns hardware, runtime, AVR and
   toolchain facts; generated headers expose only compile-time values needed by
@@ -89,6 +92,13 @@ No `String`, `malloc`, or dynamic lists are used.
 
 A missing OLED must not prevent LEDs, buttons, scheduler, TFT, or serial from
 operating. Serial remains the primary diagnostic path.
+
+If a callback never returns, the hardware watchdog restarts the board. It is
+enabled at the end of `setup()`, because drawing the initial TFT screen takes
+several seconds, longer than the timeout. A failure during `setup()` is therefore
+not covered. After the restart, the serial port shows
+`Restarted by the watchdog`; the Uno bootloader may clear the reset cause, and in
+that case the message does not appear.
 
 <!-- section: evolution-policy -->
 ## Evolution policy

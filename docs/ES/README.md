@@ -1,6 +1,6 @@
 <!-- doc-id: project-overview -->
 <!-- language: ES -->
-<!-- content-revision: 4 -->
+<!-- content-revision: 5 -->
 
 # arduino-uno-cooperative
 
@@ -56,6 +56,7 @@ La tabla generada mantiene los datos actuales de placa, pines, buses, número de
 
 El proyecto mantiene deliberadamente una implementación legible e
 instrumentable. Las optimizaciones agresivas de AVR, el uso de `TaskScheduler`,
-el SPI de hardware con otra asignación de pines, el watchdog y las mediciones de
-tiempo más elaboradas quedan como trabajo futuro, para poder compararlos con la
-versión base.
+el SPI de hardware con otra asignación de pines y las mediciones de tiempo más
+elaboradas quedan como trabajo futuro, para poder compararlos con la versión
+base. El watchdog y la marca máxima de uso de la pila se añadieron después; la
+versión base original es el commit `306c274`.

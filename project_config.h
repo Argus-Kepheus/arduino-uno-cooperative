@@ -55,6 +55,12 @@ static const uint16_t DISPLAY_SERVICE_PERIOD_MS = 20;
 static const uint16_t SERIAL_STATUS_PERIOD_MS = 1000;
 static const uint16_t SCHEDULER_HEARTBEAT_PERIOD_MS = 100;
 
+// Hardware watchdog
+static const bool WATCHDOG_ENABLED = true;
+static const uint16_t WATCHDOG_TIMEOUT_MS = 1000;
+// avr-libc WDTO_* code that selects the timeout above
+static const uint8_t WATCHDOG_TIMEOUT_CODE = 6;
+
 // SRAM limits
 static const uint16_t SRAM_TOTAL_BYTES = 2048;
 static const uint16_t SRAM_TARGET_FREE_BYTES = 512;

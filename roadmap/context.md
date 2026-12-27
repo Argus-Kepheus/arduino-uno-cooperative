@@ -27,6 +27,27 @@ instead of repeating the tests.
   `CC0-1.0`. Added `CITATION.cff`.
 - Added `.gitattributes` rules so that GitHub reports C++ as the main language.
 
+- Added the hardware watchdog (`watchdog.h`) and the stack high-water mark
+  (`stack_monitor.h`). The original baseline is commit `306c274`.
+
+## Simulation results
+
+Measured on 2026-12-27 with `simavr` (ATmega328P, OLED acknowledged but not
+modeled, no TFT model). Wokwi and a real board may differ.
+
+| Measurement | Result |
+| --- | --- |
+| Time until the initial screen is drawn | 4.7 s |
+| Longest callback | about 0.35 s (watchdog timeout: 1 s) |
+| `SRAM FREE` / `RAM LOW` | 1228 / 1020 bytes |
+| Forced hang, with and without interrupts | restarted and recovered |
+| Forced hang with the watchdog disabled | stayed hung, as expected |
+| 3 minutes with button presses | no restart |
+
+The long callbacks come from drawing on the TFT through software SPI. They also
+delay the 5 ms button scan, so splitting the drawing further is the most useful
+next improvement to the firmware.
+
 ## Not verified
 
 - The firmware was compiled with `avr-gcc` 7.3.0 and the pinned core and library
@@ -44,6 +65,8 @@ instead of repeating the tests.
 | Technical report | Portuguese only; a dated snapshot, changed only through a new revision |
 | CI | Manual only (`workflow_dispatch`); do not add automatic triggers |
 | Dispatching CI | Only when the maintainer asks for it |
+| Hardware SPI | Not now: it needs D12, and every Uno pin is in use |
+| Watchdog | Plain reset mode, because the interrupt mode does not recover a hang with interrupts disabled |
 | License | CC0 1.0, unchanged |
 
 ## Working on this repository

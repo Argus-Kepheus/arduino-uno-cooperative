@@ -1,6 +1,6 @@
 <!-- doc-id: technical-specification -->
 <!-- language: EN -->
-<!-- content-revision: 4 -->
+<!-- content-revision: 5 -->
 
 # Technical Specification
 
@@ -25,6 +25,7 @@ reproduce MicroPython `asyncio`. The constraints of the ATmega328P - 8 bit,
 8. Split graphical work into cooperative stages.
 9. Instrument callback duration, lateness, overruns, scheduler passes, and SRAM.
 10. Skip missed releases rather than executing catch-up bursts.
+11. Restart the board through the hardware watchdog if the application hangs.
 
 <!-- section: tasks -->
 ## 3. Tasks
@@ -79,6 +80,7 @@ The current operational values are generated from `config/runtime.json`,
 | Minimum free SRAM | >= 400 bytes |
 | Serial baud | 115200 |
 | Serial status period | 1000 ms |
+| Watchdog timeout | 1000 ms |
 | UART | D0/RX, D1/TX |
 <!-- END GENERATED: runtime-summary -->
 
@@ -108,7 +110,9 @@ generated in [`displays.md`](displays.md). `SSD1306Ascii` avoids a
 - **APP BUSY:** fraction of the measurement window spent inside instrumented
   callbacks. It is not absolute CPU utilization.
 - **SRAM FREE:** sampled heap-to-stack distance estimate.
-- **RAM LOW:** lowest sampled `SRAM FREE` since boot.
+- **RAM LOW:** smallest amount of free SRAM since boot, measured from the stack
+  high-water mark. It includes the depth reached inside library calls and
+  interrupts, so it is normally lower than `SRAM FREE`.
 - **PASS/s:** scheduler passes per second.
 - **MAX CALLBACK:** largest observed callback duration.
 - **MAX LATE:** largest observed release-to-execution delay.
@@ -152,7 +156,6 @@ The baseline must:
 ## 11. Future work
 
 Open extensions include `TaskScheduler`, AceRoutine, hardware SPI with revised
-pin assignment, watchdog support, priorities, per-task jitter, true stack
-high-water measurement, EEPROM persistence, and other AVR-specific
-optimizations. Direct `PORT` access is already implemented in `avr_fast_io.h`
+pin assignment, priorities, per-task jitter, EEPROM persistence, and other
+AVR-specific optimizations. Direct `PORT` access is already implemented in `avr_fast_io.h`
 for the blue LEDs, the buttons, and the heartbeat.

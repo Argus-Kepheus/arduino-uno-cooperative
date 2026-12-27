@@ -24,6 +24,7 @@ que explora la misma idea con MicroPython y `asyncio` en un ESP32.
 - Métricas en vivo en las dos pantallas y en el puerto serie: tiempo ocupado, SRAM
   libre, pasadas del planificador por segundo, callback más largo, retraso y
   liberaciones perdidas.
+- Reinicio automático con el watchdog de hardware si una tarea nunca retorna.
 - Funcionamiento correcto cuando el reloj de 16 bits en milisegundos se desborda.
 
 <!-- section: reuse -->
@@ -36,7 +37,9 @@ proyecto, incluso comercial, sin pedir autorización ni dar crédito.
 |---|---|
 | Un planificador cooperativo | `cooperative_scheduler.h`, `avr_contracts.h`, `project_config.h` |
 | Antirrebote de pulsadores no bloqueante | `button_debounce.h` (ningún otro archivo del proyecto) |
-| Métricas de ejecución y estimación de SRAM libre | `metrics.h` y los tres archivos del planificador |
+| Mínimo real de SRAM libre (marca máxima de la pila) | `stack_monitor.h` (ningún otro archivo del proyecto) |
+| Reinicio automático después de un bloqueo | `watchdog.h`, `project_config.h` |
+| Métricas de ejecución | `metrics.h`, `stack_monitor.h` y los tres archivos del planificador |
 | Pruebas aisladas de cada parte del circuito | los sketches de [`diagnostics/`](diagnostics/README.md) |
 
 Un sketch completo que usa solo el planificador:

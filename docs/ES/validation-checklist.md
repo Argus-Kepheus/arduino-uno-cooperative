@@ -1,6 +1,6 @@
 <!-- doc-id: validation-checklist -->
 <!-- language: ES -->
-<!-- content-revision: 2 -->
+<!-- content-revision: 3 -->
 
 # Lista de Validación
 
@@ -96,6 +96,7 @@ RAM LOW:
 - [ ] Al menos 15 minutos sin reinicio ni bloqueo.
 - [ ] El puerto serie sigue siendo utilizable bajo carga gráfica.
 - [ ] El latido permanece continuo.
+- [ ] `Restarted by the watchdog` nunca aparece durante la ejecución.
 
 <!-- section: result-record -->
 ## Registro del resultado

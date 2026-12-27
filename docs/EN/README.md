@@ -1,6 +1,6 @@
 <!-- doc-id: project-overview -->
 <!-- language: EN -->
-<!-- content-revision: 4 -->
+<!-- content-revision: 5 -->
 
 # arduino-uno-cooperative
 
@@ -56,5 +56,6 @@ The generated table owns the current board, pin, bus, task-count and library-ver
 
 The project intentionally keeps the baseline readable and instrumentable.
 Aggressive AVR optimizations, `TaskScheduler`, hardware SPI with reassigned
-GPIO, watchdog support, and more sophisticated timing measurements remain
-future work so they can be compared against this baseline.
+GPIO, and more sophisticated timing measurements remain future work so they can
+be compared against this baseline. The watchdog and the stack high-water mark
+were added afterwards; the original baseline is commit `306c274`.

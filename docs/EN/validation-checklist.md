@@ -1,6 +1,6 @@
 <!-- doc-id: validation-checklist -->
 <!-- language: EN -->
-<!-- content-revision: 2 -->
+<!-- content-revision: 3 -->
 
 # Validation Checklist
 
@@ -96,6 +96,7 @@ RAM LOW:
 - [ ] At least 15 minutes without reset or lockup.
 - [ ] Serial remains usable under graphics load.
 - [ ] Heartbeat remains continuous.
+- [ ] `Restarted by the watchdog` never appears during the run.
 
 <!-- section: result-record -->
 ## Result record

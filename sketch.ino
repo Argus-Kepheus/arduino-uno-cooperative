@@ -6,6 +6,7 @@
 #include "cooperative_scheduler.h"
 #include "button_debounce.h"
 #include "metrics.h"
+#include "watchdog.h"
 #include "display_activity.h"
 #include "oled_status.h"
 #include "tft_dashboard.h"
@@ -587,6 +588,13 @@ void setup() {
       Config::SERIAL_BAUD);
 
 
+  if (Watchdog::causedLastReset()) {
+
+    Serial.println(
+        F("Restarted by the watchdog"));
+  }
+
+
   configureOutputs();
 
 
@@ -652,7 +660,7 @@ void setup() {
 
 
   metricsSnapshot.minFreeRamBytes =
-      metricsSnapshot.freeRamBytes;
+      StackMonitor::minimumFreeBytes();
 
 
   displaySnapshot =
@@ -678,10 +686,20 @@ void setup() {
 
   Serial.println(
       scheduler.taskCount());
+
+
+  // Watchdog ------------------------------------------------------------------
+
+  // Must remain the last step: the initial TFT drawing exceeds the timeout.
+  Watchdog::begin();
 }
 
 
 void loop() {
 
   scheduler.execute();
+
+
+  // The only place that feeds the watchdog.
+  Watchdog::feed();
 }

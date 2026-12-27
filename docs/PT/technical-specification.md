@@ -1,6 +1,6 @@
 <!-- doc-id: technical-specification -->
 <!-- language: PT -->
-<!-- content-revision: 4 -->
+<!-- content-revision: 5 -->
 
 # Especificação Técnica
 
@@ -25,6 +25,7 @@ o `asyncio` do MicroPython. A restrição do ATmega328P - 8 bits, 16 MHz e apena
 8. Dividir operações gráficas em etapas cooperativas.
 9. Instrumentar duração de callbacks, atraso, overruns, passagens e SRAM.
 10. Descartar liberações perdidas em vez de executar rajadas de recuperação.
+11. Reiniciar a placa pelo watchdog de hardware se a aplicação travar.
 
 <!-- section: tasks -->
 ## 3. Tarefas
@@ -79,6 +80,7 @@ Os valores operacionais atuais são gerados a partir de
 | Mínimo de SRAM livre | >= 400 bytes |
 | Baud serial | 115200 |
 | Período de status serial | 1000 ms |
+| Limite do watchdog | 1000 ms |
 | UART | D0/RX, D1/TX |
 <!-- END GENERATED: runtime-summary -->
 
@@ -110,7 +112,9 @@ framebuffer de 1024 bytes.
   instrumentados. Não é uso absoluto de CPU.
 - **SRAM FREE:** estimativa da distância entre heap e pilha no instante da
   amostragem.
-- **RAM LOW:** menor `SRAM FREE` amostrada desde a inicialização.
+- **RAM LOW:** menor quantidade de SRAM livre desde a inicialização, medida pela
+  marca máxima de uso da pilha. Inclui a profundidade atingida dentro das
+  bibliotecas e das interrupções; por isso, costuma ser menor que `SRAM FREE`.
 - **PASS/s:** passagens do escalonador por segundo.
 - **MAX CALLBACK:** maior duração observada de callback.
 - **MAX LATE:** maior atraso entre liberação programada e execução real.
@@ -154,7 +158,6 @@ A versão-base deve:
 ## 11. Trabalhos futuros
 
 Ficam abertos: `TaskScheduler`, AceRoutine, SPI de hardware com nova pinagem,
-watchdog, prioridades, jitter por tarefa, high-water mark real de pilha,
-persistência em EEPROM e outras otimizações específicas do AVR. O acesso direto
+prioridades, jitter por tarefa, persistência em EEPROM e outras otimizações específicas do AVR. O acesso direto
 a `PORT` já está implementado em `avr_fast_io.h` para os LEDs azuis, os botões
 e o heartbeat.

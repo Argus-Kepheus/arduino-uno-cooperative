@@ -1,6 +1,6 @@
 <!-- doc-id: validation-checklist -->
 <!-- language: PT -->
-<!-- content-revision: 2 -->
+<!-- content-revision: 3 -->
 
 # Checklist de Validação
 
@@ -96,6 +96,7 @@ RAM LOW:
 - [ ] Execução por pelo menos 15 minutos sem reset ou travamento.
 - [ ] Serial permanece funcional durante carga gráfica.
 - [ ] Heartbeat permanece contínuo.
+- [ ] `Restarted by the watchdog` nunca aparece durante a execução.
 
 <!-- section: result-record -->
 ## Registro de resultado

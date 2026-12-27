@@ -152,6 +152,7 @@ The validator checks:
   connectivity;
 - OLED/TFT buses, supply and address;
 - TFT software-SPI relationship with D12;
+- the watchdog starts last in `setup()` and is fed only by `loop()`;
 - neutral button-class defaults and generated runtime debounce/TFT rotation consumption;
 - Wokwi project URL consistency;
 - exact Arduino CLI/core pinning and deterministic reproducible build-profile rendering;

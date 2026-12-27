@@ -24,6 +24,7 @@ que explora a mesma ideia com MicroPython e `asyncio` em um ESP32.
 - Métricas ao vivo nos dois displays e na serial: tempo ocupado, SRAM livre,
   passagens do escalonador por segundo, callback mais longo, atraso e liberações
   perdidas.
+- Reinício automático pelo watchdog de hardware se uma tarefa nunca retornar.
 - Funcionamento correto quando o relógio de 16 bits em milissegundos dá a volta.
 
 <!-- section: reuse -->
@@ -36,7 +37,9 @@ o seu projeto, inclusive comercial, sem pedir autorização nem dar crédito.
 |---|---|
 | Um escalonador cooperativo | `cooperative_scheduler.h`, `avr_contracts.h`, `project_config.h` |
 | Debounce de botões não bloqueante | `button_debounce.h` (nenhum outro arquivo do projeto) |
-| Métricas de execução e estimativa de SRAM livre | `metrics.h` e os três arquivos do escalonador |
+| Mínimo real de SRAM livre (marca máxima da pilha) | `stack_monitor.h` (nenhum outro arquivo do projeto) |
+| Reinício automático após um travamento | `watchdog.h`, `project_config.h` |
+| Métricas de execução | `metrics.h`, `stack_monitor.h` e os três arquivos do escalonador |
 | Testes isolados de cada parte do circuito | os sketches em [`diagnostics/`](diagnostics/README.md) |
 
 Um sketch completo que usa apenas o escalonador:

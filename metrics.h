@@ -4,6 +4,7 @@
 #include <Arduino.h>
 
 #include "cooperative_scheduler.h"
+#include "stack_monitor.h"
 
 
 struct MetricsSnapshot {
@@ -69,9 +70,7 @@ class MetricsSampler {
 
   MetricsSampler()
       :
-        windowStartedUs_(0),
-
-        minFreeRamBytes_(32767) {
+        windowStartedUs_(0) {
   }
 
 
@@ -79,10 +78,6 @@ class MetricsSampler {
 
     windowStartedUs_ =
         micros();
-
-
-    minFreeRamBytes_ =
-        estimateFreeRamBytes();
   }
 
 
@@ -168,18 +163,8 @@ class MetricsSampler {
         estimateFreeRamBytes();
 
 
-    if (
-        snapshot.freeRamBytes <
-        minFreeRamBytes_) {
-
-
-      minFreeRamBytes_ =
-          snapshot.freeRamBytes;
-    }
-
-
     snapshot.minFreeRamBytes =
-        minFreeRamBytes_;
+        StackMonitor::minimumFreeBytes();
 
 
     // Scheduler lifetime metrics ----------------------------------------------
@@ -200,8 +185,6 @@ class MetricsSampler {
  private:
 
   uint32_t windowStartedUs_;
-
-  int16_t minFreeRamBytes_;
 };
 
 

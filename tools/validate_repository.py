@@ -118,6 +118,8 @@ def check_required_files() -> None:
         SCHEDULER_PATH,
         BUTTON_PATH,
         TFT_PATH,
+        ROOT / "stack_monitor.h",
+        ROOT / "watchdog.h",
         DOCS_METADATA_PATH,
         DIAGNOSTICS_METADATA_PATH,
         TESTS_README_PATH,
@@ -397,6 +399,18 @@ def check_diagram(hardware: dict) -> None:
         fail("TFT GND connection mismatch")
 
 
+def check_watchdog_contract(sketch: str) -> None:
+    """The watchdog starts last in setup() and is fed only by loop()."""
+    setup = re.search(r"void\s+setup\s*\(\s*\)\s*\{(.*?)\n\}", sketch, re.DOTALL)
+    loop = re.search(r"void\s+loop\s*\(\s*\)\s*\{(.*?)\n\}", sketch, re.DOTALL)
+    if not setup or not setup.group(1).rstrip().endswith("Watchdog::begin();"):
+        fail("Watchdog::begin() must be the last statement of setup()")
+    if sketch.count("Watchdog::feed()") != 1 or (
+        not loop or "Watchdog::feed()" not in loop.group(1)
+    ):
+        fail("Watchdog::feed() must be called exactly once, in loop()")
+
+
 def check_firmware_contracts(runtime: dict, avr: dict, hardware: dict) -> None:
     sketch = SKETCH_PATH.read_text(encoding="utf-8")
     scheduler_h = SCHEDULER_PATH.read_text(encoding="utf-8")
@@ -404,6 +418,8 @@ def check_firmware_contracts(runtime: dict, avr: dict, hardware: dict) -> None:
     tft_h = TFT_PATH.read_text(encoding="utf-8")
     fast_io_h = AVR_FAST_IO_PATH.read_text(encoding="utf-8")
     contracts_h = AVR_CONTRACTS_PATH.read_text(encoding="utf-8")
+
+    check_watchdog_contract(sketch)
 
     if '#include "avr_fast_io.h"' not in sketch:
         fail("sketch.ino must include avr_fast_io.h")

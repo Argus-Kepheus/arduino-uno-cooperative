@@ -20,6 +20,17 @@ AVR_PATH = ROOT / "config" / "avr.json"
 OUTPUT_PATH = ROOT / "project_config.h"
 
 
+# ATmega328P watchdog timeouts and their avr-libc WDTO_* codes.
+WATCHDOG_TIMEOUT_CODES = {
+    250: 4,
+    500: 5,
+    1000: 6,
+    2000: 7,
+    4000: 8,
+    8000: 9,
+}
+
+
 def load_json(path: Path) -> dict:
     with path.open(encoding="utf-8") as handle:
         return json.load(handle)
@@ -65,6 +76,13 @@ def render_project_config(hardware: dict, runtime: dict, avr: dict) -> str:
         "SERIAL_STATUS_PERIOD_MS": serial["status_period_ms"],
         "SCHEDULER_HEARTBEAT_PERIOD_MS": runtime["scheduler"]["heartbeat_period_ms"],
     }
+
+    watchdog = runtime["watchdog"]
+    if watchdog["timeout_ms"] not in WATCHDOG_TIMEOUT_CODES:
+        raise ValueError(
+            f"Unsupported watchdog timeout {watchdog['timeout_ms']} ms; "
+            f"choose one of {sorted(WATCHDOG_TIMEOUT_CODES)}"
+        )
 
     derived = [
         blink["base_ms"] * (blink["scale_base"] ** index)
@@ -135,6 +153,12 @@ def render_project_config(hardware: dict, runtime: dict, avr: dict) -> str:
 
     lines.extend(
         [
+            "",
+            "// Hardware watchdog",
+            f"static const bool WATCHDOG_ENABLED = {'true' if watchdog['enabled'] else 'false'};",
+            f"static const uint16_t WATCHDOG_TIMEOUT_MS = {watchdog['timeout_ms']};",
+            "// avr-libc WDTO_* code that selects the timeout above",
+            f"static const uint8_t WATCHDOG_TIMEOUT_CODE = {WATCHDOG_TIMEOUT_CODES[watchdog['timeout_ms']]};",
             "",
             "// SRAM limits",
             f"static const uint16_t SRAM_TOTAL_BYTES = {avr['microcontroller']['sram_bytes']};",

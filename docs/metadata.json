@@ -17,7 +17,7 @@
   },
   "documents": {
     "project-overview": {
-      "content_revision": 4,
+      "content_revision": 5,
       "paths": {
         "EN": "docs/EN/README.md",
         "PT": "docs/PT/README.md",
@@ -30,7 +30,7 @@
       ]
     },
     "architecture": {
-      "content_revision": 5,
+      "content_revision": 6,
       "paths": {
         "EN": "docs/EN/architecture.md",
         "PT": "docs/PT/architecture.md",
@@ -99,7 +99,7 @@
       ]
     },
     "technical-specification": {
-      "content_revision": 4,
+      "content_revision": 5,
       "paths": {
         "EN": "docs/EN/technical-specification.md",
         "PT": "docs/PT/technical-specification.md",
@@ -122,7 +122,7 @@
       ]
     },
     "validation-checklist": {
-      "content_revision": 2,
+      "content_revision": 3,
       "paths": {
         "EN": "docs/EN/validation-checklist.md",
         "PT": "docs/PT/validation-checklist.md",

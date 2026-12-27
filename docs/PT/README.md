@@ -1,6 +1,6 @@
 <!-- doc-id: project-overview -->
 <!-- language: PT -->
-<!-- content-revision: 4 -->
+<!-- content-revision: 5 -->
 
 # arduino-uno-cooperative
 
@@ -56,5 +56,6 @@ A tabela gerada mantém os fatos atuais de placa, pinagem, buses, quantidade de 
 
 O projeto deliberadamente preserva uma implementação legível e instrumentável.
 Otimizações agressivas de AVR, uso de `TaskScheduler`, SPI de hardware com nova
-pinagem, watchdog e medições temporais mais sofisticadas permanecem como
-trabalhos futuros, para permitir comparação com a versão-base.
+pinagem e medições temporais mais sofisticadas permanecem como trabalhos futuros,
+para permitir comparação com a versão-base. O watchdog e a marca máxima de uso da
+pilha foram acrescentados depois; a versão-base original é o commit `306c274`.

@@ -1,6 +1,6 @@
 <!-- doc-id: architecture -->
 <!-- language: PT -->
-<!-- content-revision: 5 -->
+<!-- content-revision: 6 -->
 
 # Arquitetura do Firmware
 
@@ -39,6 +39,10 @@ aplicação.
 - **Entradas (`button_debounce.h`)**: debounce e eventos de borda.
 - **Instrumentação (`metrics.h`)**: APP BUSY, SRAM, PASS/s, MAX CALLBACK,
   MAX LATE e OVR.
+- **Memória (`stack_monitor.h`)**: preenche a SRAM livre com um padrão na
+  inicialização e conta o que a pilha nunca sobrescreveu.
+- **Recuperação (`watchdog.h`)**: watchdog de hardware, renovado uma vez por
+  passagem do escalonador.
 - **Apresentação**: `display_activity.h`, `oled_status.h` e `tft_dashboard.h`.
 - **Configuração canônica**: `config/*.json` mantém fatos de hardware, runtime,
   AVR e toolchain; headers gerados expõem apenas os valores de compilação
@@ -91,6 +95,12 @@ dinâmicas.
 
 OLED ausente não deve impedir LEDs, botões, escalonador, TFT ou serial. O serial
 permanece o canal diagnóstico principal.
+
+Se um callback nunca retornar, o watchdog de hardware reinicia a placa. Ele é
+ligado no fim de `setup()`, porque o desenho inicial da TFT leva vários segundos,
+mais que o limite. Uma falha durante `setup()`, portanto, não fica coberta.
+Depois do reinício, a serial mostra `Restarted by the watchdog`; o bootloader do
+Uno pode apagar a causa do reset e, nesse caso, a mensagem não aparece.
 
 <!-- section: evolution-policy -->
 ## Política de evolução

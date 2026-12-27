@@ -1,6 +1,6 @@
 <!-- doc-id: architecture -->
 <!-- language: ES -->
-<!-- content-revision: 5 -->
+<!-- content-revision: 6 -->
 
 # Arquitectura del Firmware
 
@@ -39,6 +39,10 @@ la aplicación.
 - **Entradas (`button_debounce.h`)**: antirrebote y eventos de flanco.
 - **Instrumentación (`metrics.h`)**: APP BUSY, SRAM, PASS/s, MAX CALLBACK,
   MAX LATE y OVR.
+- **Memoria (`stack_monitor.h`)**: llena la SRAM libre con un patrón al arrancar y
+  cuenta lo que la pila nunca sobrescribió.
+- **Recuperación (`watchdog.h`)**: watchdog de hardware, renovado una vez por
+  pasada del planificador.
 - **Presentación**: `display_activity.h`, `oled_status.h` y `tft_dashboard.h`.
 - **Configuración canónica**: `config/*.json` contiene los datos de hardware,
   runtime, AVR y toolchain; los headers generados exponen solo los valores de
@@ -93,6 +97,13 @@ dinámicas.
 La ausencia del OLED no debe impedir el funcionamiento de los LED, los
 pulsadores, el planificador, la TFT o el puerto serie. El puerto serie sigue
 siendo el canal principal de diagnóstico.
+
+Si un callback nunca retorna, el watchdog de hardware reinicia la placa. Se activa
+al final de `setup()`, porque el dibujo inicial de la TFT tarda varios segundos,
+más que el límite. Por lo tanto, un fallo durante `setup()` no queda cubierto.
+Después del reinicio, el puerto serie muestra `Restarted by the watchdog`; el
+bootloader del Uno puede borrar la causa del reset y, en ese caso, el mensaje no
+aparece.
 
 <!-- section: evolution-policy -->
 ## Política de evolución

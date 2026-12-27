@@ -1,6 +1,6 @@
 <!-- doc-id: technical-specification -->
 <!-- language: ES -->
-<!-- content-revision: 4 -->
+<!-- content-revision: 5 -->
 
 # Especificación Técnica
 
@@ -25,6 +25,7 @@ solo 2 KiB de SRAM - forman parte del experimento.
 8. Dividir las operaciones gráficas en etapas cooperativas.
 9. Instrumentar duración de callbacks, retraso, overruns, pasadas y SRAM.
 10. Descartar las liberaciones perdidas en vez de ejecutar ráfagas de recuperación.
+11. Reiniciar la placa con el watchdog de hardware si la aplicación se bloquea.
 
 <!-- section: tasks -->
 ## 3. Tareas
@@ -80,6 +81,7 @@ Los valores operativos actuales se generan a partir de `config/runtime.json`,
 | Mínimo de SRAM libre | >= 400 bytes |
 | Baudios del puerto serie | 115200 |
 | Período de estado serie | 1000 ms |
+| Límite del watchdog | 1000 ms |
 | UART | D0/RX, D1/TX |
 <!-- END GENERATED: runtime-summary -->
 
@@ -112,7 +114,9 @@ framebuffer de 1024 bytes.
   callbacks instrumentados. No es el uso absoluto de CPU.
 - **SRAM FREE:** estimación de la distancia entre heap y pila en el instante del
   muestreo.
-- **RAM LOW:** menor `SRAM FREE` muestreada desde el arranque.
+- **RAM LOW:** menor cantidad de SRAM libre desde el arranque, medida con la
+  marca máxima de uso de la pila. Incluye la profundidad alcanzada dentro de las
+  bibliotecas y las interrupciones; por eso suele ser menor que `SRAM FREE`.
 - **PASS/s:** pasadas del planificador por segundo.
 - **MAX CALLBACK:** mayor duración observada de un callback.
 - **MAX LATE:** mayor retraso observado entre la liberación y la ejecución.
@@ -156,7 +160,6 @@ La versión base debe:
 ## 11. Trabajo futuro
 
 Quedan abiertos: `TaskScheduler`, AceRoutine, SPI de hardware con otra
-asignación de pines, watchdog, prioridades, jitter por tarea, medición real del
-uso máximo de pila, persistencia en EEPROM y otras optimizaciones específicas de
+asignación de pines, prioridades, jitter por tarea, persistencia en EEPROM y otras optimizaciones específicas de
 AVR. El acceso directo a `PORT` ya está implementado en `avr_fast_io.h` para los
 LED azules, los pulsadores y el latido.
