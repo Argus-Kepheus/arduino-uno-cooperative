@@ -17,6 +17,8 @@ Esta carpeta contiene la documentación técnica multilingüe mantenida de
 
 - **English (EN)** is the canonical narrative language.
 - **Portuguese (PT-BR)** and **Spanish (ES)** are maintained translations.
+- The root `README.md` is in English; `README.pt-BR.md` and `README.es.md` are its
+  maintained translations, with the same sections and structure.
 - Technical configuration facts remain canonical under `config/`; the
   documentation explains them but does not become a competing configuration
   source.

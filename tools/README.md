@@ -159,6 +159,8 @@ The validator checks:
   language markers, shared revisions and semantic-section sequence);
 - equal numbers of headings, list items, checklist items, table rows and code
   lines in each semantic section across languages;
+- the root `README.md`, `README.pt-BR.md` and `README.es.md` share the same
+  sections and structure and link to one another;
 - documents that describe the CI workflow state that it is manual only;
 - byte-exact generated documentation regions from canonical `config/` data;
 - manual-diagnostic inventory/order under `diagnostics/` and separation from

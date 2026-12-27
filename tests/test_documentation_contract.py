@@ -11,7 +11,7 @@ TOOLS = ROOT / "tools"
 sys.path.insert(0, str(TOOLS))
 
 from generate_docs import render_file, replace_region, target_files
-from validate_repository import structure_differences
+from validate_repository import ROOT_README_PATHS, structure_differences
 
 
 HEADER_PATTERNS = {
@@ -70,6 +70,17 @@ class DocumentationContractTests(unittest.TestCase):
             for relative in spec["paths"].values():
                 text = (ROOT / relative).read_text(encoding="utf-8")
                 self.assertEqual([], structure_differences(source, text), relative)
+
+    def test_root_readmes_share_sections_and_structure(self) -> None:
+        texts = {
+            language: path.read_text(encoding="utf-8")
+            for language, path in ROOT_README_PATHS.items()
+        }
+        expected = SECTION_PATTERN.findall(texts["EN"])
+        self.assertTrue(expected)
+        for language, text in texts.items():
+            self.assertEqual(expected, SECTION_PATTERN.findall(text), language)
+            self.assertEqual([], structure_differences(texts["EN"], text), language)
 
     def test_condensed_translation_is_reported(self) -> None:
         source = "<!-- section: a -->\n## A\n\n- one\n- two\n"

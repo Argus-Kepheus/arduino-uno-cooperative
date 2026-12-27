@@ -33,6 +33,12 @@ DOCS_METADATA_PATH = ROOT / "docs" / "metadata.json"
 DIAGNOSTICS_METADATA_PATH = ROOT / "diagnostics" / "metadata.json"
 TESTS_README_PATH = ROOT / "tests" / "README.md"
 TESTS_METADATA_PATH = ROOT / "tests" / "metadata.json"
+# The English README is canonical; the others follow its structure.
+ROOT_README_PATHS = {
+    "EN": ROOT / "README.md",
+    "PT": ROOT / "README.pt-BR.md",
+    "ES": ROOT / "README.es.md",
+}
 CI_WORKFLOW_PATH = ROOT / ".github" / "workflows" / "repository-validation.yml"
 
 sys.path.insert(0, str(ROOT / "tools"))
@@ -616,9 +622,31 @@ def check_documentation_structure(metadata: dict) -> None:
                 fail(f"{relative}: {difference} as in {paths[canonical]}")
 
 
+def check_root_readmes() -> None:
+    """The root README must say the same in every language."""
+    texts = {}
+    for language, path in ROOT_README_PATHS.items():
+        if not path.is_file():
+            fail(f"Missing root README: {path.name}")
+            return
+        texts[language] = path.read_text(encoding="utf-8")
+
+    canonical = ROOT_README_PATHS["EN"].name
+    for language, path in ROOT_README_PATHS.items():
+        if SECTION_PATTERN.findall(texts[language]) != SECTION_PATTERN.findall(
+            texts["EN"]
+        ):
+            fail(f"{path.name}: section sequence differs from {canonical}")
+        for difference in structure_differences(texts["EN"], texts[language]):
+            fail(f"{path.name}: {difference} as in {canonical}")
+        for other in ROOT_README_PATHS.values():
+            if other != path and f"]({other.name})" not in texts[language]:
+                fail(f"{path.name}: missing language link to {other.name}")
+
+
 def check_ci_documentation(metadata: dict) -> None:
     """Documents that describe the workflow must state that it is manual."""
-    documents = [ROOT / "README.md", ROOT / "tools" / "README.md"]
+    documents = [*ROOT_README_PATHS.values(), ROOT / "tools" / "README.md"]
     for spec in metadata.get("documents", {}).values():
         documents.extend(ROOT / str(path) for path in spec.get("paths", {}).values())
     for path in documents:
@@ -787,7 +815,7 @@ def check_diagnostics_semantics() -> None:
             )
 
     operational_files = [
-        ROOT / "README.md",
+        *ROOT_README_PATHS.values(),
         ROOT / "tools" / "README.md",
         ROOT / "docs" / "README.md",
         ROOT / "config" / "README.md",
@@ -982,6 +1010,7 @@ def main() -> int:
         check_documentation_parity(docs_metadata)
         check_documentation_structure(docs_metadata)
         check_ci_documentation(docs_metadata)
+        check_root_readmes()
 
     check_diagnostics_semantics()
     check_automated_tests_semantics()

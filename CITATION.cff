@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Citation is optional; if you want to cite this project, use this entry."
+type: software
+title: "Arduino Uno Cooperative"
+abstract: >-
+  Cooperative multitasking on an Arduino Uno R3 (ATmega328P) without an RTOS: a
+  static, non-blocking C++ scheduler running 11 tasks, with an SSD1306 OLED, an
+  ILI9341 TFT and live timing and SRAM metrics.
+authors:
+  - family-names: "Cordero Calvimontes"
+    given-names: "Sergio"
+repository-code: "https://github.com/Argus-Kepheus/arduino-uno-cooperative"
+url: "https://wokwi.com/projects/472743544463123457"
+license: CC0-1.0
+keywords:
+  - arduino-uno
+  - atmega328p
+  - cooperative-multitasking
+  - scheduler
+  - non-blocking
+  - wokwi
