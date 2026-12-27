@@ -41,14 +41,12 @@ bool mainButtonPressed = false;
 bool oledAvailable = false;
 
 
-// Display pipeline stages, in execution order. Each scheduler release of
-// serviceDisplays() runs one stage; DISPLAY_STAGE_COUNT must remain last.
+// Display pipeline stages, in execution order. DISPLAY_STAGE_COUNT must remain
+// last.
 enum DisplayStage : uint8_t {
   STAGE_BUSY_GRAPH,
   STAGE_RAM_GRAPH,
-  STAGE_STATUS_ROW,
-  STAGE_RESOURCE_ROW,
-  STAGE_TIMING_ROW,
+  STAGE_FIELDS,
   STAGE_OLED,
   DISPLAY_STAGE_COUNT
 };
@@ -59,7 +57,14 @@ uint8_t metricsRevision = 0;
 uint8_t displayedRevision = 0;
 uint8_t displayTargetRevision = 0;
 uint8_t displayStage = STAGE_BUSY_GRAPH;
+
+// Position inside STAGE_FIELDS or STAGE_OLED.
+uint8_t displayItem = 0;
 bool displayCycleActive = false;
+
+// One event line may be drawn between two metric cycles, so neither the console
+// nor the metrics can hold back the other.
+bool eventLineAllowed = true;
 
 
 // -----------------------------------------------------------------------------
@@ -244,127 +249,175 @@ void sampleMetrics() {
 // Incremental display service
 // -----------------------------------------------------------------------------
 
-void serviceDisplays() {
+void nextDisplayStage() {
 
-  /*
-   * Start one coherent display cycle from an immutable metrics snapshot.
-   *
-   * If sampleMetrics() executes while the display stages are being
-   * processed, that newer snapshot waits until the current cycle finishes.
-   */
+  ++displayStage;
 
-  if (
-      !displayCycleActive &&
-      displayedRevision != metricsRevision) {
+  displayItem =
+      0;
+
+
+  if (displayStage >= DISPLAY_STAGE_COUNT) {
+
+    displayedRevision =
+        displayTargetRevision;
+
+    displayCycleActive =
+        false;
+
+    eventLineAllowed =
+        true;
+  }
+}
+
+
+/*
+ * Perform one short unit of display work: a character, a graph column or an
+ * OLED row. Returns false when there is nothing left to draw.
+ */
+bool displayStep() {
+
+  // Finish the current line of text before anything else.
+  if (tftDashboard.textPending()) {
+
+    tftDashboard.drawNextCharacter();
+
+    return true;
+  }
+
+
+  if (!displayCycleActive) {
+
+    if (
+        eventLineAllowed ||
+        displayedRevision == metricsRevision) {
+
+      eventLineAllowed =
+          false;
+
+
+      if (tftDashboard.startNextEvent()) {
+        return true;
+      }
+    }
+
+
+    if (displayedRevision == metricsRevision) {
+      return false;
+    }
+
+
+    /*
+     * Start one coherent cycle from an immutable metrics snapshot. A newer
+     * sample waits until the whole cycle is finished.
+     */
 
     displaySnapshot =
         metricsSnapshot;
 
-
     displayTargetRevision =
         metricsRevision;
-
 
     displayStage =
         STAGE_BUSY_GRAPH;
 
+    displayItem =
+        0;
 
     displayCycleActive =
         true;
   }
 
 
-  if (displayCycleActive) {
+  switch (displayStage) {
 
-    switch (displayStage) {
+    case STAGE_BUSY_GRAPH:
 
+      tftDashboard.updateBusyGraph(
+          displaySnapshot.appBusyPercent);
 
-      // TFT graph: APP BUSY
-      case STAGE_BUSY_GRAPH:
+      nextDisplayStage();
 
-        tftDashboard.updateBusyGraph(
-            displaySnapshot.appBusyPercent);
-
-        break;
+      break;
 
 
-      // TFT graph: free SRAM
-      case STAGE_RAM_GRAPH:
+    case STAGE_RAM_GRAPH:
 
-        tftDashboard.updateRamGraph(
-            displaySnapshot.freeRamBytes);
+      tftDashboard.updateRamGraph(
+          displaySnapshot.freeRamBytes);
 
-        break;
+      nextDisplayStage();
+
+      break;
 
 
-      // TFT row: interval, button, APP BUSY
-      case STAGE_STATUS_ROW:
+    // Numeric fields; unchanged values are skipped.
+    case STAGE_FIELDS:
 
-        tftDashboard.updateStatusRow(
+      if (displayItem < TftDashboard::FIELD_COUNT) {
+
+        tftDashboard.startField(
+            (TftDashboard::Field)displayItem,
             displaySnapshot,
             currentBlinkIntervalMs(),
             mainButtonPressed);
 
-        break;
+        ++displayItem;
+      }
+      else {
+
+        nextDisplayStage();
+      }
+
+      break;
 
 
-      // TFT row: SRAM, passes/s, max callback
-      case STAGE_RESOURCE_ROW:
+    // Compact OLED diagnostic panel, one row at a time
+    case STAGE_OLED:
 
-        tftDashboard.updateResourceRow(
-            displaySnapshot);
+      if (
+          displayItem == 0 &&
+          !oledStatus.refreshDue(millis())) {
 
-        break;
-
-
-      // TFT row: lateness, overruns, minimum sampled SRAM
-      case STAGE_TIMING_ROW:
-
-        tftDashboard.updateTimingRow(
-            displaySnapshot);
-
-        break;
-
-
-      // Compact OLED diagnostic panel
-      case STAGE_OLED:
-
-        if (oledAvailable) {
-
-          oledStatus.refreshIfDue(
-              displaySnapshot,
-              currentBlinkIntervalMs(),
-              millis());
-        }
+        nextDisplayStage();
 
         break;
-    }
+      }
 
 
-    ++displayStage;
+      oledStatus.drawRow(
+          displayItem,
+          displaySnapshot,
+          currentBlinkIntervalMs());
 
 
-    if (displayStage >= DISPLAY_STAGE_COUNT) {
+      if (++displayItem >= OledStatus::ROW_COUNT) {
+        nextDisplayStage();
+      }
 
-      displayedRevision =
-          displayTargetRevision;
-
-
-      displayCycleActive =
-          false;
-    }
-
-
-    return;
+      break;
   }
 
 
-  /*
-   * When no metric-display cycle is pending, render at most one event.
-   * This prevents the visual console from monopolizing one scheduler pass.
-   */
+  return true;
+}
 
-  tftDashboard.renderNextEvent();
+
+/*
+ * Draw for a limited time per scheduler release. The last unit may exceed the
+ * budget by its own duration.
+ */
+void serviceDisplays() {
+
+  const uint32_t startedUs =
+      micros();
+
+
+  while (
+      displayStep() &&
+      (uint32_t)(micros() - startedUs) <
+          Config::DISPLAY_STEP_BUDGET_US) {
+  }
 }
 
 

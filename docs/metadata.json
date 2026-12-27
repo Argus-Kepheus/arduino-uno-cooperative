@@ -30,7 +30,7 @@
       ]
     },
     "architecture": {
-      "content_revision": 6,
+      "content_revision": 7,
       "paths": {
         "EN": "docs/EN/architecture.md",
         "PT": "docs/PT/architecture.md",
@@ -47,7 +47,7 @@
       ]
     },
     "displays": {
-      "content_revision": 4,
+      "content_revision": 5,
       "paths": {
         "EN": "docs/EN/displays.md",
         "PT": "docs/PT/displays.md",
@@ -99,7 +99,7 @@
       ]
     },
     "technical-specification": {
-      "content_revision": 5,
+      "content_revision": 6,
       "paths": {
         "EN": "docs/EN/technical-specification.md",
         "PT": "docs/PT/technical-specification.md",

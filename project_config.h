@@ -55,6 +55,9 @@ static const uint16_t DISPLAY_SERVICE_PERIOD_MS = 20;
 static const uint16_t SERIAL_STATUS_PERIOD_MS = 1000;
 static const uint16_t SCHEDULER_HEARTBEAT_PERIOD_MS = 100;
 
+// Longest time spent drawing in one display release, before the last unit
+static const uint16_t DISPLAY_STEP_BUDGET_US = 3000;
+
 // Hardware watchdog
 static const bool WATCHDOG_ENABLED = true;
 static const uint16_t WATCHDOG_TIMEOUT_MS = 1000;

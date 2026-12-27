@@ -1,6 +1,6 @@
 <!-- doc-id: architecture -->
 <!-- language: EN -->
-<!-- content-revision: 6 -->
+<!-- content-revision: 7 -->
 
 # Firmware Architecture
 
@@ -65,21 +65,23 @@ observation of six independent timing entities from the experiment.
 <!-- section: display-pipeline -->
 ## Display pipeline
 
-`serviceDisplays` never redraws the full interface in one call. When a new
-metric sample appears, the firmware freezes it in `displaySnapshot` and spreads
-presentation across stages:
+`serviceDisplays` draws in units of one character, one graph column or one OLED
+row. In each release it draws units until the time budget in
+`config/runtime.json` is spent, then returns so that the other tasks can run.
+When a new metric sample appears, the firmware freezes it in `displaySnapshot`
+and goes through these stages:
 
 ```text
-0 APP BUSY graph
-1 SRAM graph
-2 TFT status row
-3 TFT resource row
-4 TFT timing row
-5 OLED diagnostic
+STAGE_BUSY_GRAPH  one column of the APP BUSY graph
+STAGE_RAM_GRAPH   one column of the SRAM graph
+STAGE_FIELDS      nine numeric fields, one character at a time
+STAGE_OLED        eight OLED rows, one row at a time
 ```
 
-The sample is marked displayed only after all stages complete, avoiding mixed
-samples on the same visual update.
+Unchanged fields are skipped. The sample is marked displayed only after all
+stages complete, avoiding mixed samples on the same visual update. One event line
+may be drawn between two samples, so the console and the metrics cannot hold back
+each other.
 
 <!-- section: event-console -->
 ## Event console

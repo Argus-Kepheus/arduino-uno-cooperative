@@ -1,6 +1,6 @@
 <!-- doc-id: displays -->
 <!-- language: ES -->
-<!-- content-revision: 4 -->
+<!-- content-revision: 5 -->
 
 # Subsistema de Pantallas
 
@@ -30,7 +30,9 @@ Para compensar el costo de CPU, el firmware:
 - no mantiene un framebuffer de la TFT;
 - no usa `fillScreen()` durante la operación normal;
 - avanza cada gráfico solo una columna por muestra;
-- divide la actualización en etapas;
+- dibuja un carácter, columna de gráfico o fila del OLED por vez, dentro de un
+  límite de tiempo;
+- envía cada carácter a la TFT como un solo bloque, y no punto por punto;
 - guarda en caché los campos de texto y no redibuja valores sin cambios;
 - limita la consola a una cola circular fija.
 

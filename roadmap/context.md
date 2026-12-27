@@ -27,26 +27,31 @@ instead of repeating the tests.
   `CC0-1.0`. Added `CITATION.cff`.
 - Added `.gitattributes` rules so that GitHub reports C++ as the main language.
 
+- Split the TFT and OLED drawing into units of a few milliseconds.
 - Added the hardware watchdog (`watchdog.h`) and the stack high-water mark
   (`stack_monitor.h`). The original baseline is commit `306c274`.
 
 ## Simulation results
 
-Measured on 2026-12-27 with `simavr` (ATmega328P, OLED acknowledged but not
-modeled, no TFT model). Wokwi and a real board may differ.
+Measured on 2026-12-27 with `simavr` (ATmega328P, a TFT model that decodes the
+software SPI signals, and an OLED that only acknowledges). Wokwi and a real board
+may differ. "Before" is commit `cb6dec4`.
 
-| Measurement | Result |
-| --- | --- |
-| Time until the initial screen is drawn | 4.7 s |
-| Longest callback | about 0.35 s (watchdog timeout: 1 s) |
-| `SRAM FREE` / `RAM LOW` | 1228 / 1020 bytes |
-| Forced hang, with and without interrupts | restarted and recovered |
-| Forced hang with the watchdog disabled | stayed hung, as expected |
-| 3 minutes with button presses | no restart |
+| Measurement | Before | After splitting the drawing |
+| --- | --- | --- |
+| Longest callback | 284 ms | 7 ms |
+| Largest lateness | 278 ms | 8 ms |
+| Missed releases in one minute | about 8000 | about 60 |
+| `APP BUSY` | 76% | 24% |
+| Button press to green LED, mean / maximum | 68 / 139 ms | 34 / 43 ms (30 ms is debounce) |
+| `SRAM FREE` / `RAM LOW` | 1228 / 1020 bytes | 1132 / 960 bytes |
+| Time until the initial screen is drawn | 4.7 s | 4.1 s |
 
-The long callbacks come from drawing on the TFT through software SPI. They also
-delay the 5 ms button scan, so splitting the drawing further is the most useful
-next improvement to the firmware.
+The watchdog recovered from a forced hang with and without interrupts, and never
+restarted the board during normal runs.
+
+Splitting the drawing also fixed the event console, which used to stop after the
+first lines because the metrics took every display release.
 
 ## Not verified
 

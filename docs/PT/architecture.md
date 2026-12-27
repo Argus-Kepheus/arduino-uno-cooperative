@@ -1,6 +1,6 @@
 <!-- doc-id: architecture -->
 <!-- language: PT -->
-<!-- content-revision: 6 -->
+<!-- content-revision: 7 -->
 
 # Arquitetura do Firmware
 
@@ -68,20 +68,23 @@ do experimento a observação de seis entidades temporais independentes.
 <!-- section: display-pipeline -->
 ## Pipeline visual
 
-`serviceDisplays` não redesenha toda a interface. Ao surgir nova amostra, o
-firmware cria `displaySnapshot` e distribui a atualização em etapas:
+`serviceDisplays` desenha em unidades de um caractere, uma coluna de gráfico ou
+uma linha do OLED. Em cada liberação, desenha unidades até gastar o tempo definido
+em `config/runtime.json` e então retorna, para que as outras tarefas executem.
+Ao surgir nova amostra de métricas, o firmware a congela em `displaySnapshot` e
+percorre estas etapas:
 
 ```text
-0 APP BUSY graph
-1 SRAM graph
-2 TFT status row
-3 TFT resource row
-4 TFT timing row
-5 OLED diagnostic
+STAGE_BUSY_GRAPH  one column of the APP BUSY graph
+STAGE_RAM_GRAPH   one column of the SRAM graph
+STAGE_FIELDS      nine numeric fields, one character at a time
+STAGE_OLED        eight OLED rows, one row at a time
 ```
 
-Somente depois dessas etapas a amostra é considerada exibida. Isso evita
-misturar valores de amostras diferentes na mesma atualização visual.
+Campos inalterados são pulados. A amostra só é considerada exibida depois de todas
+as etapas, o que evita misturar amostras diferentes na mesma atualização visual.
+Uma linha de evento pode ser desenhada entre duas amostras; assim, o console e as
+métricas não bloqueiam um ao outro.
 
 <!-- section: event-console -->
 ## Console de eventos

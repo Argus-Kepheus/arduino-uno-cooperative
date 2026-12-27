@@ -6,7 +6,8 @@ maintainer's request.
 1. Build with the pinned Arduino CLI: `python tools/build_firmware.py`.
 2. Compare the [Wokwi project](https://wokwi.com/projects/472743544463123457)
    with this repository and update it if it differs. Wokwi keeps its own copy,
-   and on 2026-12-27 `sketch.ino`, `metrics.h` and `project_config.h` changed and
+   and on 2026-12-27 `sketch.ino`, `metrics.h`,
+   `project_config.h`, `tft_dashboard.h` and `oled_status.h` changed and
    `watchdog.h` and `stack_monitor.h` were added.
 3. Run the simulation and complete the
    [validation checklist](../docs/EN/validation-checklist.md), including the

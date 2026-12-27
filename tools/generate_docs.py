@@ -239,13 +239,16 @@ def runtime_summary(language: str, h: dict, r: dict, a: dict) -> str:
         language,
         ("Input mode", "Pressed / released", "Button scan", "Debounce", "Auto-repeat",
          "Physical SRAM", "Target free SRAM", "Minimum free SRAM", "Serial baud",
-         "Serial status period", "disabled", "Watchdog timeout"),
+         "Serial status period", "disabled", "Watchdog timeout",
+         "Display drawing budget per release"),
         ("Modo de entrada", "Pressionado / solto", "Varredura dos botões", "Debounce", "Auto-repeat",
          "SRAM física", "Meta de SRAM livre", "Mínimo de SRAM livre", "Baud serial",
-         "Período de status serial", "desativado", "Limite do watchdog"),
+         "Período de status serial", "desativado", "Limite do watchdog",
+         "Tempo de desenho por liberação"),
         ("Modo de entrada", "Pulsado / suelto", "Lectura de los pulsadores", "Antirrebote",
          "Repetición automática", "SRAM física", "Objetivo de SRAM libre", "Mínimo de SRAM libre",
-         "Baudios del puerto serie", "Período de estado serie", "desactivada", "Límite del watchdog"),
+         "Baudios del puerto serie", "Período de estado serie", "desactivada", "Límite del watchdog",
+         "Tiempo de dibujo por liberación"),
     )
     rows = [
         (labels[0], buttons["main"]["input_mode"]),
@@ -259,6 +262,7 @@ def runtime_summary(language: str, h: dict, r: dict, a: dict) -> str:
         (labels[8], str(r["serial"]["baud"])),
         (labels[9], f"{r['serial']['status_period_ms']} ms"),
         (labels[11], f"{r['watchdog']['timeout_ms']} ms" if r["watchdog"]["enabled"] else labels[10]),
+        (labels[12], f"{r['displays']['step_budget_us']} µs"),
         ("UART", f"{bus['rx']['arduino_pin']}/RX, {bus['tx']['arduino_pin']}/TX"),
     ]
     header = pick(language, ("Runtime property", "Canonical value"), ("Propriedade de runtime", "Valor canônico"), ("Propiedad de runtime", "Valor canónico"))

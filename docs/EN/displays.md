@@ -1,6 +1,6 @@
 <!-- doc-id: displays -->
 <!-- language: EN -->
-<!-- content-revision: 4 -->
+<!-- content-revision: 5 -->
 
 # Display Subsystem
 
@@ -30,7 +30,8 @@ To compensate for CPU cost, the firmware:
 - keeps no TFT framebuffer;
 - does not use `fillScreen()` during normal operation;
 - advances each graph by only one column per sample;
-- splits the update into stages;
+- draws one character, graph column or OLED row at a time, within a time budget;
+- sends each character to the TFT as a single block instead of pixel by pixel;
 - caches text fields and does not redraw unchanged values;
 - limits the console to a fixed circular queue.
 

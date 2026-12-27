@@ -1,6 +1,6 @@
 <!-- doc-id: technical-specification -->
 <!-- language: PT -->
-<!-- content-revision: 5 -->
+<!-- content-revision: 6 -->
 
 # Especificação Técnica
 
@@ -81,6 +81,7 @@ Os valores operacionais atuais são gerados a partir de
 | Baud serial | 115200 |
 | Período de status serial | 1000 ms |
 | Limite do watchdog | 1000 ms |
+| Tempo de desenho por liberação | 3000 µs |
 | UART | D0/RX, D1/TX |
 <!-- END GENERATED: runtime-summary -->
 

@@ -41,6 +41,19 @@ class SourceContractTests(unittest.TestCase):
         self.assertIn("Config::TFT_ROTATION", tft)
         self.assertIsNone(re.search(r"setRotation\(\s*\d+\s*\)", tft))
 
+    def test_display_drawing_is_limited_by_the_configured_budget(self) -> None:
+        sketch = (ROOT / "sketch.ino").read_text(encoding="utf-8")
+        body = re.search(
+            r"void serviceDisplays\(\) \{(.*?)\n\}", sketch, re.DOTALL
+        ).group(1)
+        self.assertIn("displayStep()", body)
+        self.assertIn("Config::DISPLAY_STEP_BUDGET_US", body)
+        runtime = load_json(ROOT / "config" / "runtime.json")
+        self.assertLess(
+            runtime["displays"]["step_budget_us"],
+            runtime["buttons"]["scan_period_ms"] * 1000,
+        )
+
     def test_manual_diagnostics_match_metadata_and_tests_contain_no_ino(self) -> None:
         metadata = load_json(ROOT / "diagnostics" / "metadata.json")
         expected = sorted(

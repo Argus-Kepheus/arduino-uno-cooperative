@@ -43,8 +43,10 @@ If you only need one part, the README lists which files to copy for the
 scheduler, the debounce or the metrics. Everything is CC0 (public domain), so you
 can use it in any project.
 
-Two limitations: a slow task delays all the others, since nothing is preempted,
-and the TFT uses software SPI, so drawing takes a large share of the CPU time.
+The main limitation is that nothing is preempted, so a slow task delays all the
+others. The hardest part was the TFT, which uses software SPI: drawing whole lines
+held everything up for almost 300 ms. Drawing one character at a time within a
+3 ms budget brought the longest task down to about 7 ms in simulation.
 
 I developed it around the Wokwi simulation, so I'd especially like to hear from
 anyone who builds it on a real board. What lateness and free SRAM do you get?

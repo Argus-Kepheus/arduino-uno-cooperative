@@ -1,6 +1,6 @@
 <!-- doc-id: technical-specification -->
 <!-- language: EN -->
-<!-- content-revision: 5 -->
+<!-- content-revision: 6 -->
 
 # Technical Specification
 
@@ -81,6 +81,7 @@ The current operational values are generated from `config/runtime.json`,
 | Serial baud | 115200 |
 | Serial status period | 1000 ms |
 | Watchdog timeout | 1000 ms |
+| Display drawing budget per release | 3000 µs |
 | UART | D0/RX, D1/TX |
 <!-- END GENERATED: runtime-summary -->
 

@@ -31,6 +31,23 @@ class TftDashboard {
   };
 
 
+  /*
+   * Numeric fields, in drawing order.
+   */
+  enum Field : uint8_t {
+    FIELD_INTERVAL = 0,
+    FIELD_BUTTON,
+    FIELD_BUSY,
+    FIELD_FREE_RAM,
+    FIELD_PASSES,
+    FIELD_MAX_CALLBACK,
+    FIELD_MAX_LATE,
+    FIELD_OVERRUNS,
+    FIELD_MIN_FREE_RAM,
+    FIELD_COUNT
+  };
+
+
   TftDashboard()
       :
         /*
@@ -56,25 +73,13 @@ class TftDashboard {
 
         eventCount_(0),
 
-        cacheValid_(false),
+        textX_(0),
+        textY_(0),
+        textColor_(0),
+        textCells_(0),
+        textIndex_(0),
 
-        cachedIntervalMs_(0),
-
-        cachedButtonPressed_(false),
-
-        cachedBusyPercent_(0),
-
-        cachedFreeRam_(0),
-
-        cachedMinFreeRam_(0),
-
-        cachedPassesPerSecond_(0),
-
-        cachedMaxCallbackUs_(0),
-
-        cachedMaxLateMs_(0),
-
-        cachedOverruns_(0) {
+        validFields_(0) {
   }
 
 
@@ -104,14 +109,6 @@ class TftDashboard {
 
     tft_.fillScreen(
         ILI9341_BLACK);
-
-
-    tft_.setTextWrap(
-        false);
-
-
-    tft_.setTextSize(
-        1);
 
 
     drawStaticLayout();
@@ -185,493 +182,214 @@ class TftDashboard {
 
 
   // ---------------------------------------------------------------------------
-  // APP BUSY graph
-  // -----------------------------------------------------------------------------
+  // Incremental drawing
+  // ---------------------------------------------------------------------------
+
+  /*
+   * Every public drawing function below performs one short unit of work: one
+   * graph column or one character. The caller decides how many units fit in a
+   * scheduler release, so no drawing operation holds up the other tasks.
+   */
+
+
+  // True while a line of text is only partly drawn.
+  bool textPending() const {
+
+    return
+        textIndex_ <
+        textCells_;
+  }
+
+
+  void drawNextCharacter() {
+
+    if (!textPending()) {
+      return;
+    }
+
+
+    DisplayActivity::busyBegin();
+
+
+    drawCharacter(
+        textX_,
+        textY_,
+        text_[textIndex_],
+        textColor_);
+
+
+    DisplayActivity::busyEnd();
+
+
+    textX_ +=
+        CELL_W;
+
+    ++textIndex_;
+  }
+
 
   void updateBusyGraph(
       uint8_t percent) {
 
-
-    if (percent > 100) {
-
-      percent =
-          100;
-    }
-
-
-    const int16_t x =
-        BUSY_GRAPH_X +
-        busyGraphX_;
-
-
-    const int16_t usableHeight =
-        GRAPH_H -
-        2;
-
-
-    const int16_t barHeight =
-        (
-            (int32_t)percent *
-            usableHeight
-        )
-        /
-        100;
-
-
-    DisplayActivity::busyBegin();
-
-
-    /*
-     * Erase only one history column.
-     */
-
-    tft_.drawFastVLine(
-        x,
-        GRAPH_Y + 1,
-        usableHeight,
-        ILI9341_BLACK);
-
-
-    if (barHeight > 0) {
-
-      tft_.drawFastVLine(
-          x,
-
-          GRAPH_Y +
-              GRAPH_H -
-              1 -
-              barHeight,
-
-          barHeight,
-
-          ILI9341_RED);
-    }
-
-
-    DisplayActivity::busyEnd();
+    drawGraphColumn(
+        BUSY_GRAPH_X + busyGraphX_,
+        percent,
+        ILI9341_RED);
 
 
     busyGraphX_ =
-        (
-            busyGraphX_ +
-            1
-        )
-        %
+        (busyGraphX_ + 1) %
         GRAPH_W;
   }
 
-
-  // ---------------------------------------------------------------------------
-  // SRAM graph
-  // ---------------------------------------------------------------------------
 
   void updateRamGraph(
       int16_t freeRamBytes) {
 
-
-    int16_t bounded =
-        freeRamBytes;
-
-
-    if (bounded < 0) {
-
-      bounded =
-          0;
-    }
+    const int16_t bounded =
+        constrain(
+            freeRamBytes,
+            0,
+            (int16_t)Config::SRAM_TOTAL_BYTES);
 
 
-    if (
-        bounded >
-        (int16_t)
-            Config::SRAM_TOTAL_BYTES) {
-
-
-      bounded =
-          Config::SRAM_TOTAL_BYTES;
-    }
-
-
-    const uint8_t percent =
+    drawGraphColumn(
+        RAM_GRAPH_X + ramGraphX_,
         (uint8_t)(
-            (
-                (int32_t)bounded *
-                100L
-            )
-            /
-            Config::SRAM_TOTAL_BYTES);
-
-
-    const int16_t x =
-        RAM_GRAPH_X +
-        ramGraphX_;
-
-
-    const int16_t usableHeight =
-        GRAPH_H -
-        2;
-
-
-    const int16_t barHeight =
-        (
-            (int32_t)percent *
-            usableHeight
-        )
-        /
-        100;
-
-
-    DisplayActivity::busyBegin();
-
-
-    tft_.drawFastVLine(
-        x,
-        GRAPH_Y + 1,
-        usableHeight,
-        ILI9341_BLACK);
-
-
-    if (barHeight > 0) {
-
-      tft_.drawFastVLine(
-          x,
-
-          GRAPH_Y +
-              GRAPH_H -
-              1 -
-              barHeight,
-
-          barHeight,
-
-          ILI9341_MAGENTA);
-    }
-
-
-    DisplayActivity::busyEnd();
+            (int32_t)bounded *
+            100L /
+            Config::SRAM_TOTAL_BYTES),
+        ILI9341_MAGENTA);
 
 
     ramGraphX_ =
-        (
-            ramGraphX_ +
-            1
-        )
-        %
+        (ramGraphX_ + 1) %
         GRAPH_W;
   }
 
 
-  // ---------------------------------------------------------------------------
-  // TFT row 1
-  // ---------------------------------------------------------------------------
-
-  void updateStatusRow(
+  /*
+   * Prepare one numeric field. Returns false, without drawing, when the value
+   * on the screen is already current. Otherwise the caller must finish it with
+   * drawNextCharacter() before starting other text.
+   */
+  bool startField(
+      Field field,
       const MetricsSnapshot &metrics,
       uint16_t blinkIntervalMs,
       bool mainButtonPressed) {
 
-
-    const bool dirty =
-        !cacheValid_ ||
-
-        cachedIntervalMs_ !=
-            blinkIntervalMs ||
-
-        cachedButtonPressed_ !=
-            mainButtonPressed ||
-
-        cachedBusyPercent_ !=
-            metrics.appBusyPercent;
+    int32_t value = 0;
+    uint16_t color = ILI9341_WHITE;
 
 
-    if (!dirty) {
+    switch (field) {
 
-      return;
+      case FIELD_INTERVAL:
+        value = blinkIntervalMs;
+        color = ILI9341_CYAN;
+        break;
+
+      case FIELD_BUTTON:
+        value = mainButtonPressed ? 1 : 0;
+        color = mainButtonPressed ? ILI9341_GREEN : ILI9341_WHITE;
+        break;
+
+      case FIELD_BUSY:
+        value = metrics.appBusyPercent;
+        color = ILI9341_RED;
+        break;
+
+      case FIELD_FREE_RAM:
+        value = metrics.freeRamBytes;
+        color = ILI9341_MAGENTA;
+        break;
+
+      case FIELD_PASSES:
+        value = metrics.passesPerSecond;
+        color = ILI9341_YELLOW;
+        break;
+
+      case FIELD_MAX_CALLBACK:
+        value = metrics.maxCallbackUs;
+        color = ILI9341_ORANGE;
+        break;
+
+      case FIELD_MAX_LATE:
+        value = metrics.maxLateMs;
+        break;
+
+      case FIELD_OVERRUNS:
+        value = metrics.overruns;
+        break;
+
+      case FIELD_MIN_FREE_RAM:
+        value = metrics.minFreeRamBytes;
+        color =
+            value >= (int32_t)Config::SRAM_MIN_FREE_BYTES
+                ? ILI9341_GREEN
+                : ILI9341_RED;
+        break;
+
+      default:
+        return false;
     }
 
 
-    DisplayActivity::busyBegin();
+    const uint16_t mask =
+        (uint16_t)(1U << field);
 
 
     if (
-        !cacheValid_ ||
+        (validFields_ & mask) &&
+        cachedValues_[field] == value) {
 
-        cachedIntervalMs_ !=
-            blinkIntervalMs) {
-
-
-      printValue(
-          32,
-          99,
-          58,
-          blinkIntervalMs,
-          ILI9341_CYAN);
-
-
-      cachedIntervalMs_ =
-          blinkIntervalMs;
+      return false;
     }
 
 
-    if (
-        !cacheValid_ ||
+    validFields_ |=
+        mask;
 
-        cachedButtonPressed_ !=
-            mainButtonPressed) {
-
-
-      printValue(
-          137,
-          99,
-          28,
-
-          mainButtonPressed
-              ? 1
-              : 0,
-
-          mainButtonPressed
-              ? ILI9341_GREEN
-              : ILI9341_WHITE);
+    cachedValues_[field] =
+        value;
 
 
-      cachedButtonPressed_ =
-          mainButtonPressed;
-    }
+    ltoa(
+        value,
+        text_,
+        10);
 
 
-    if (
-        !cacheValid_ ||
-
-        cachedBusyPercent_ !=
-            metrics.appBusyPercent) {
-
-
-      printValue(
-          249,
-          99,
-          40,
-          metrics.appBusyPercent,
-          ILI9341_RED);
+    // Columns of the screen, in Field order. "RAM LOW:" is the widest label.
+    static const uint16_t FIELD_X[FIELD_COUNT] PROGMEM = {
+        32, 137, 249,
+        32, 137, 254,
+        32, 137, 260};
 
 
-      cachedBusyPercent_ =
-          metrics.appBusyPercent;
-    }
+    const uint8_t row =
+        field / 3;
 
 
-    DisplayActivity::busyEnd();
+    startText(
+        pgm_read_word(&FIELD_X[field]),
+        FIELDS_Y + row * FIELDS_ROW_H,
+        color,
+        FIELD_CELLS);
+
+
+    return true;
   }
 
 
-  // ---------------------------------------------------------------------------
-  // TFT row 2
-  // ---------------------------------------------------------------------------
-
-  void updateResourceRow(
-      const MetricsSnapshot &metrics) {
-
-
-    const bool dirty =
-        !cacheValid_ ||
-
-        cachedFreeRam_ !=
-            metrics.freeRamBytes ||
-
-        cachedPassesPerSecond_ !=
-            metrics.passesPerSecond ||
-
-        cachedMaxCallbackUs_ !=
-            metrics.maxCallbackUs;
-
-
-    if (!dirty) {
-
-      return;
-    }
-
-
-    DisplayActivity::busyBegin();
-
-
-    if (
-        !cacheValid_ ||
-
-        cachedFreeRam_ !=
-            metrics.freeRamBytes) {
-
-
-      printValueSigned(
-          32,
-          113,
-          58,
-          metrics.freeRamBytes,
-          ILI9341_MAGENTA);
-
-
-      cachedFreeRam_ =
-          metrics.freeRamBytes;
-    }
-
-
-    if (
-        !cacheValid_ ||
-
-        cachedPassesPerSecond_ !=
-            metrics.passesPerSecond) {
-
-
-      printValue(
-          137,
-          113,
-          70,
-          metrics.passesPerSecond,
-          ILI9341_YELLOW);
-
-
-      cachedPassesPerSecond_ =
-          metrics.passesPerSecond;
-    }
-
-
-    if (
-        !cacheValid_ ||
-
-        cachedMaxCallbackUs_ !=
-            metrics.maxCallbackUs) {
-
-
-      printValue(
-          254,
-          113,
-          60,
-          metrics.maxCallbackUs,
-          ILI9341_ORANGE);
-
-
-      cachedMaxCallbackUs_ =
-          metrics.maxCallbackUs;
-    }
-
-
-    DisplayActivity::busyEnd();
-  }
-
-
-  // ---------------------------------------------------------------------------
-  // TFT row 3
-  // ---------------------------------------------------------------------------
-
-  void updateTimingRow(
-      const MetricsSnapshot &metrics) {
-
-
-    const bool dirty =
-        !cacheValid_ ||
-
-        cachedMaxLateMs_ !=
-            metrics.maxLateMs ||
-
-        cachedOverruns_ !=
-            metrics.overruns ||
-
-        cachedMinFreeRam_ !=
-            metrics.minFreeRamBytes;
-
-
-    if (!dirty) {
-
-      cacheValid_ =
-          true;
-
-
-      return;
-    }
-
-
-    DisplayActivity::busyBegin();
-
-
-    if (
-        !cacheValid_ ||
-
-        cachedMaxLateMs_ !=
-            metrics.maxLateMs) {
-
-
-      printValue(
-          32,
-          127,
-          70,
-          metrics.maxLateMs,
-          ILI9341_WHITE);
-
-
-      cachedMaxLateMs_ =
-          metrics.maxLateMs;
-    }
-
-
-    if (
-        !cacheValid_ ||
-
-        cachedOverruns_ !=
-            metrics.overruns) {
-
-
-      printValue(
-          137,
-          127,
-          70,
-          metrics.overruns,
-          ILI9341_WHITE);
-
-
-      cachedOverruns_ =
-          metrics.overruns;
-    }
-
-
-    if (
-        !cacheValid_ ||
-
-        cachedMinFreeRam_ !=
-            metrics.minFreeRamBytes) {
-
-
-      printValueSigned(
-          254,
-          127,
-          60,
-          metrics.minFreeRamBytes,
-
-          metrics.minFreeRamBytes >=
-                  (int16_t)
-                      Config::SRAM_MIN_FREE_BYTES
-
-              ? ILI9341_GREEN
-              : ILI9341_RED);
-
-
-      cachedMinFreeRam_ =
-          metrics.minFreeRamBytes;
-    }
-
-
-    cacheValid_ =
-        true;
-
-
-    DisplayActivity::busyEnd();
-  }
-
-
-  // ---------------------------------------------------------------------------
-  // Render one queued event
-  // ---------------------------------------------------------------------------
-
-  void renderNextEvent() {
+  /*
+   * Prepare the oldest queued event. Returns false when the queue is empty.
+   */
+  bool startNextEvent() {
 
     if (eventCount_ == 0) {
-
-      return;
+      return false;
     }
 
 
@@ -680,72 +398,32 @@ class TftDashboard {
 
 
     eventTail_ =
-        (
-            eventTail_ +
-            1
-        )
-        %
+        (eventTail_ + 1) %
         EVENT_QUEUE_SIZE;
 
-
     --eventCount_;
-
-
-    char line[41];
 
 
     formatEvent(
         event.code,
         event.value,
-        line,
-        sizeof(line));
+        text_,
+        sizeof(text_));
 
 
-    const int16_t y =
-        CONSOLE_Y +
-        consoleRow_ *
-            8;
-
-
-    DisplayActivity::busyBegin();
-
-
-    /*
-     * Clear only the text area, not all 318 pixels of the screen width.
-     */
-
-    tft_.fillRect(
-        1,
-        y,
-        CONSOLE_CLEAR_W,
-        8,
-        ILI9341_BLACK);
-
-
-    tft_.setCursor(
+    startText(
         2,
-        y);
-
-
-    tft_.setTextColor(
+        CONSOLE_Y + consoleRow_ * CELL_H,
         eventColor(event.code),
-        ILI9341_BLACK);
-
-
-    tft_.print(
-        line);
-
-
-    DisplayActivity::busyEnd();
+        EVENT_CELLS);
 
 
     consoleRow_ =
-        (
-            consoleRow_ +
-            1
-        )
-        %
+        (consoleRow_ + 1) %
         CONSOLE_ROWS;
+
+
+    return true;
   }
 
 
@@ -784,15 +462,77 @@ class TftDashboard {
 
 
   static const int16_t CONSOLE_Y =
-      148;
+      150;
 
 
   static const uint8_t CONSOLE_ROWS =
       11;
 
 
-  static const int16_t CONSOLE_CLEAR_W =
-      240;
+  static const int16_t FIELDS_Y =
+      99;
+
+  static const int16_t FIELDS_ROW_H =
+      14;
+
+
+  // Classic Adafruit GFX font at size 1, including the blank column and row.
+  static const uint8_t CELL_W =
+      6;
+
+  static const uint8_t CELL_H =
+      8;
+
+
+  // Every field and event line is padded with spaces to a fixed width, so the
+  // new text also erases the old one.
+  static const uint8_t FIELD_CELLS =
+      9;
+
+  static const uint8_t EVENT_CELLS =
+      30;
+
+
+  /*
+   * Receives one character from Adafruit GFX and keeps its pixels in SRAM.
+   *
+   * Adafruit GFX sends the address of every pixel of an opaque character. On
+   * software SPI that takes several milliseconds per character. Capturing the
+   * glyph first allows the whole cell to be sent with a single address.
+   */
+  class GlyphCapture : public Adafruit_GFX {
+
+   public:
+
+    GlyphCapture()
+        :
+          Adafruit_GFX(CELL_W, CELL_H) {
+
+      memset(
+          rows,
+          0,
+          sizeof(rows));
+    }
+
+
+    void drawPixel(
+        int16_t x,
+        int16_t y,
+        uint16_t color) override {
+
+      if (
+          color != 0 &&
+          x >= 0 && x < CELL_W &&
+          y >= 0 && y < CELL_H) {
+
+        rows[y] |=
+            (uint8_t)(1U << x);
+      }
+    }
+
+
+    uint8_t rows[CELL_H];
+  };
 
 
   // ---------------------------------------------------------------------------
@@ -809,35 +549,12 @@ class TftDashboard {
         ILI9341_DARKGREY);
 
 
-    tft_.setTextColor(
-        ILI9341_WHITE,
-        ILI9341_BLACK);
+    drawLabel(6, 6, F("ARDUINO UNO COOPERATIVE"), ILI9341_WHITE);
 
 
-    tft_.setCursor(
-        6,
-        6);
+    // Graphs ------------------------------------------------------------------
 
-
-    tft_.print(
-        F("ARDUINO UNO COOPERATIVE"));
-
-
-    // APP BUSY ----------------------------------------------------------------
-
-    tft_.setTextColor(
-        ILI9341_RED,
-        ILI9341_BLACK);
-
-
-    tft_.setCursor(
-        BUSY_GRAPH_X,
-        19);
-
-
-    tft_.print(
-        F("APP BUSY"));
-
+    drawLabel(BUSY_GRAPH_X, 19, F("APP BUSY"), ILI9341_RED);
 
     tft_.drawRect(
         BUSY_GRAPH_X - 1,
@@ -847,21 +564,7 @@ class TftDashboard {
         ILI9341_DARKGREY);
 
 
-    // SRAM --------------------------------------------------------------------
-
-    tft_.setTextColor(
-        ILI9341_MAGENTA,
-        ILI9341_BLACK);
-
-
-    tft_.setCursor(
-        RAM_GRAPH_X,
-        19);
-
-
-    tft_.print(
-        F("SRAM FREE"));
-
+    drawLabel(RAM_GRAPH_X, 19, F("SRAM FREE"), ILI9341_MAGENTA);
 
     tft_.drawRect(
         RAM_GRAPH_X - 1,
@@ -873,45 +576,24 @@ class TftDashboard {
 
     // Text rows ---------------------------------------------------------------
 
-    tft_.setTextColor(
-        ILI9341_WHITE,
-        ILI9341_BLACK);
+    const int16_t row1 = FIELDS_Y;
+    const int16_t row2 = FIELDS_Y + FIELDS_ROW_H;
+    const int16_t row3 = FIELDS_Y + 2 * FIELDS_ROW_H;
+
+    drawLabel(4, row1, F("INT:"), ILI9341_WHITE);
+    drawLabel(105, row1, F("BTN:"), ILI9341_WHITE);
+    drawLabel(211, row1, F("BUSY:"), ILI9341_WHITE);
+
+    drawLabel(4, row2, F("RAM:"), ILI9341_WHITE);
+    drawLabel(105, row2, F("PASS:"), ILI9341_WHITE);
+    drawLabel(211, row2, F("CBMAX:"), ILI9341_WHITE);
+
+    drawLabel(4, row3, F("LATE:"), ILI9341_WHITE);
+    drawLabel(105, row3, F("OVR:"), ILI9341_WHITE);
+    drawLabel(211, row3, F("RAM LOW:"), ILI9341_WHITE);
 
 
-    // Row 1
-    tft_.setCursor(4, 99);
-    tft_.print(F("INT:"));
-
-    tft_.setCursor(105, 99);
-    tft_.print(F("BTN:"));
-
-    tft_.setCursor(211, 99);
-    tft_.print(F("BUSY:"));
-
-
-    // Row 2
-    tft_.setCursor(4, 113);
-    tft_.print(F("RAM:"));
-
-    tft_.setCursor(105, 113);
-    tft_.print(F("PASS:"));
-
-    tft_.setCursor(211, 113);
-    tft_.print(F("CBMAX:"));
-
-
-    // Row 3
-    tft_.setCursor(4, 127);
-    tft_.print(F("LATE:"));
-
-    tft_.setCursor(105, 127);
-    tft_.print(F("OVR:"));
-
-    tft_.setCursor(211, 127);
-    tft_.print(F("RAM LOW:"));
-
-
-    // Event console ------------------------------------------------------------
+    // Event console -----------------------------------------------------------
 
     tft_.drawFastHLine(
         0,
@@ -919,80 +601,178 @@ class TftDashboard {
         320,
         ILI9341_DARKGREY);
 
-
-    tft_.setCursor(
-        4,
-        141);
-
-
-    tft_.print(
-        F("EVENTS"));
+    drawLabel(4, 141, F("EVENTS"), ILI9341_WHITE);
   }
 
 
   // ---------------------------------------------------------------------------
-  // Numeric fields
+  // Text
   // ---------------------------------------------------------------------------
 
-  void printValue(
+  // Schedule text_ for incremental drawing, padded with spaces to `cells`.
+  void startText(
       int16_t x,
       int16_t y,
-      int16_t width,
-      uint32_t value,
-      uint16_t color) {
+      uint16_t color,
+      uint8_t cells) {
+
+    uint8_t length =
+        strlen(text_);
 
 
-    tft_.fillRect(
-        x,
-        y,
-        width,
-        8,
-        ILI9341_BLACK);
+    while (length < cells) {
+      text_[length++] = ' ';
+    }
 
 
-    tft_.setCursor(
-        x,
-        y);
-
-
-    tft_.setTextColor(
-        color,
-        ILI9341_BLACK);
-
-
-    tft_.print(
-        value);
+    textX_ = x;
+    textY_ = y;
+    textColor_ = color;
+    textCells_ = cells;
+    textIndex_ = 0;
   }
 
 
-  void printValueSigned(
+  // Draw a whole label at once. Used only during setup().
+  void drawLabel(
       int16_t x,
       int16_t y,
-      int16_t width,
-      int32_t value,
+      const __FlashStringHelper *label,
       uint16_t color) {
 
+    PGM_P cursor =
+        reinterpret_cast<PGM_P>(label);
 
-    tft_.fillRect(
+
+    for (
+        char c = pgm_read_byte(cursor);
+        c != '\0';
+        c = pgm_read_byte(++cursor)) {
+
+      drawCharacter(
+          x,
+          y,
+          c,
+          color);
+
+      x +=
+          CELL_W;
+    }
+  }
+
+
+  void drawCharacter(
+      int16_t x,
+      int16_t y,
+      char c,
+      uint16_t color) {
+
+    GlyphCapture glyph;
+
+
+    if (c != ' ') {
+
+      glyph.drawChar(
+          0,
+          0,
+          c,
+          1,
+          1,
+          1);
+    }
+
+
+    tft_.startWrite();
+
+    tft_.setAddrWindow(
         x,
         y,
-        width,
-        8,
-        ILI9341_BLACK);
+        CELL_W,
+        CELL_H);
 
 
-    tft_.setCursor(
+    // Send runs of equal pixels; the controller advances by itself.
+    bool runLit = false;
+    uint8_t runLength = 0;
+
+    for (uint8_t row = 0; row < CELL_H; ++row) {
+
+      for (uint8_t column = 0; column < CELL_W; ++column) {
+
+        const bool lit =
+            (glyph.rows[row] >> column) & 1U;
+
+        if (lit != runLit) {
+
+          if (runLength > 0) {
+            tft_.writeColor(
+                runLit ? color : ILI9341_BLACK,
+                runLength);
+          }
+
+          runLit = lit;
+          runLength = 0;
+        }
+
+        ++runLength;
+      }
+    }
+
+    tft_.writeColor(
+        runLit ? color : ILI9341_BLACK,
+        runLength);
+
+
+    tft_.endWrite();
+  }
+
+
+  // ---------------------------------------------------------------------------
+  // Graph column
+  // ---------------------------------------------------------------------------
+
+  void drawGraphColumn(
+      int16_t x,
+      uint8_t percent,
+      uint16_t color) {
+
+    const uint8_t height =
+        GRAPH_H - 2;
+
+    const uint8_t bar =
+        (uint8_t)(
+            (uint16_t)min(percent, (uint8_t)100) *
+            height /
+            100U);
+
+
+    DisplayActivity::busyBegin();
+
+    tft_.startWrite();
+
+    tft_.setAddrWindow(
         x,
-        y);
+        GRAPH_Y + 1,
+        1,
+        height);
 
 
-    tft_.setTextColor(
-        color,
-        ILI9341_BLACK);
+    if (bar < height) {
+      tft_.writeColor(
+          ILI9341_BLACK,
+          height - bar);
+    }
+
+    if (bar > 0) {
+      tft_.writeColor(
+          color,
+          bar);
+    }
 
 
-    tft_.print(
-        value);
+    tft_.endWrite();
+
+    DisplayActivity::busyEnd();
   }
 
 
@@ -1161,27 +941,20 @@ class TftDashboard {
   uint8_t eventCount_;
 
 
-  // TFT value cache -----------------------------------------------------------
+  // Text being drawn ----------------------------------------------------------
 
-  bool cacheValid_;
+  char text_[EVENT_CELLS + 1];
+  int16_t textX_;
+  int16_t textY_;
+  uint16_t textColor_;
+  uint8_t textCells_;
+  uint8_t textIndex_;
 
-  uint16_t cachedIntervalMs_;
 
-  bool cachedButtonPressed_;
+  // Values currently on the screen --------------------------------------------
 
-  uint8_t cachedBusyPercent_;
-
-  int16_t cachedFreeRam_;
-
-  int16_t cachedMinFreeRam_;
-
-  uint32_t cachedPassesPerSecond_;
-
-  uint32_t cachedMaxCallbackUs_;
-
-  uint32_t cachedMaxLateMs_;
-
-  uint32_t cachedOverruns_;
+  int32_t cachedValues_[FIELD_COUNT];
+  uint16_t validFields_;
 };
 
 

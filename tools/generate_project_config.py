@@ -154,6 +154,9 @@ def render_project_config(hardware: dict, runtime: dict, avr: dict) -> str:
     lines.extend(
         [
             "",
+            "// Longest time spent drawing in one display release, before the last unit",
+            f"static const uint16_t DISPLAY_STEP_BUDGET_US = {runtime['displays']['step_budget_us']};",
+            "",
             "// Hardware watchdog",
             f"static const bool WATCHDOG_ENABLED = {'true' if watchdog['enabled'] else 'false'};",
             f"static const uint16_t WATCHDOG_TIMEOUT_MS = {watchdog['timeout_ms']};",

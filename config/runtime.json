@@ -46,6 +46,7 @@
   },
   "displays": {
     "service_period_ms": 20,
+    "step_budget_us": 3000,
     "oled_refresh_period_ms": 1000
   },
   "scheduler": {

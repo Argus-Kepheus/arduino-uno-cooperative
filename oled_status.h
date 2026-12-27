@@ -98,28 +98,18 @@ class OledStatus {
   // Rate-limited refresh
   // ---------------------------------------------------------------------------
 
-  void refreshIfDue(
-      const MetricsSnapshot &metrics,
-      uint16_t blinkIntervalMs,
+  // True, once per refresh period, when a new panel should be drawn.
+  bool refreshDue(
       uint32_t nowMs) {
 
-
-    if (!available_) {
-
-      return;
-    }
-
-
     if (
-        lastRefreshMs_ != 0 &&
+        !available_ ||
+        (
+            lastRefreshMs_ != 0 &&
+            (uint32_t)(nowMs - lastRefreshMs_) <
+                Config::OLED_REFRESH_PERIOD_MS)) {
 
-        (uint32_t)(
-            nowMs -
-            lastRefreshMs_) <
-            Config::OLED_REFRESH_PERIOD_MS) {
-
-
-      return;
+      return false;
     }
 
 
@@ -127,130 +117,79 @@ class OledStatus {
         nowMs;
 
 
-    refresh(
-        metrics,
-        blinkIntervalMs);
+    return true;
   }
 
 
- private:
+  // Draw one of the ROW_COUNT panel rows.
+  static const uint8_t ROW_COUNT =
+      8;
 
-  // ---------------------------------------------------------------------------
-  // Diagnostic panel
-  // ---------------------------------------------------------------------------
 
-  void refresh(
+  void drawRow(
+      uint8_t row,
       const MetricsSnapshot &metrics,
       uint16_t blinkIntervalMs) {
-
 
     char line[24];
 
 
+    switch (row) {
+
+      case 0:
+        strcpy_P(line, PSTR("UNO COOPERATIVE"));
+        break;
+
+      case 1:
+        snprintf_P(line, sizeof(line), PSTR("INT %4u ms"), blinkIntervalMs);
+        break;
+
+      case 2:
+        snprintf_P(line, sizeof(line), PSTR("BUSY %3u %%"), metrics.appBusyPercent);
+        break;
+
+      case 3:
+        snprintf_P(line, sizeof(line), PSTR("RAM %5d B"), metrics.freeRamBytes);
+        break;
+
+      case 4:
+        snprintf_P(line, sizeof(line), PSTR("LOW %5d B"), metrics.minFreeRamBytes);
+        break;
+
+      case 5:
+        snprintf_P(
+            line, sizeof(line), PSTR("PASS %7lu"),
+            (unsigned long)metrics.passesPerSecond);
+        break;
+
+      case 6:
+        snprintf_P(
+            line, sizeof(line), PSTR("LATE %5lu ms"),
+            (unsigned long)metrics.maxLateMs);
+        break;
+
+      case 7:
+        snprintf_P(
+            line, sizeof(line), PSTR("OVR %8lu"),
+            (unsigned long)metrics.overruns);
+        break;
+
+      default:
+        return;
+    }
+
+
     DisplayActivity::busyBegin();
 
-
-    snprintf_P(
-        line,
-        sizeof(line),
-        PSTR("UNO COOPERATIVE"));
-
-
     printLine(
-        0,
+        row,
         line);
-
-
-    snprintf_P(
-        line,
-        sizeof(line),
-        PSTR("INT %4u ms"),
-        blinkIntervalMs);
-
-
-    printLine(
-        1,
-        line);
-
-
-    snprintf_P(
-        line,
-        sizeof(line),
-        PSTR("BUSY %3u %%"),
-        metrics.appBusyPercent);
-
-
-    printLine(
-        2,
-        line);
-
-
-    snprintf_P(
-        line,
-        sizeof(line),
-        PSTR("RAM %5d B"),
-        metrics.freeRamBytes);
-
-
-    printLine(
-        3,
-        line);
-
-
-    snprintf_P(
-        line,
-        sizeof(line),
-        PSTR("LOW %5d B"),
-        metrics.minFreeRamBytes);
-
-
-    printLine(
-        4,
-        line);
-
-
-    snprintf_P(
-        line,
-        sizeof(line),
-        PSTR("PASS %7lu"),
-        (unsigned long)
-            metrics.passesPerSecond);
-
-
-    printLine(
-        5,
-        line);
-
-
-    snprintf_P(
-        line,
-        sizeof(line),
-        PSTR("LATE %5lu ms"),
-        (unsigned long)
-            metrics.maxLateMs);
-
-
-    printLine(
-        6,
-        line);
-
-
-    snprintf_P(
-        line,
-        sizeof(line),
-        PSTR("OVR %8lu"),
-        (unsigned long)
-            metrics.overruns);
-
-
-    printLine(
-        7,
-        line);
-
 
     DisplayActivity::busyEnd();
   }
 
+
+ private:
 
   // ---------------------------------------------------------------------------
   // Fixed-width OLED row

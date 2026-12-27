@@ -1,6 +1,6 @@
 <!-- doc-id: technical-specification -->
 <!-- language: ES -->
-<!-- content-revision: 5 -->
+<!-- content-revision: 6 -->
 
 # Especificación Técnica
 
@@ -82,6 +82,7 @@ Los valores operativos actuales se generan a partir de `config/runtime.json`,
 | Baudios del puerto serie | 115200 |
 | Período de estado serie | 1000 ms |
 | Límite del watchdog | 1000 ms |
+| Tiempo de dibujo por liberación | 3000 µs |
 | UART | D0/RX, D1/TX |
 <!-- END GENERATED: runtime-summary -->
 
