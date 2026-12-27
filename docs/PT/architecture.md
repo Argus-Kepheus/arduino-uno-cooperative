@@ -1,6 +1,6 @@
 <!-- doc-id: architecture -->
 <!-- language: PT -->
-<!-- content-revision: 4 -->
+<!-- content-revision: 5 -->
 
 # Arquitetura do Firmware
 
@@ -51,8 +51,8 @@ aplicação.
   fronteiras de source.
 - **Integração contínua**: `.github/workflows/repository-validation.yml`
   executa verificações dos artefatos gerados, testes host, validação do
-  repositório e uma compilação real e isolada do Arduino Uno em pushes, pull
-  requests e despacho manual.
+  repositório e uma compilação real e isolada do Arduino Uno. O workflow é
+  somente manual (`workflow_dispatch`).
 
 <!-- section: blue-leds -->
 ## Independência dos seis LEDs

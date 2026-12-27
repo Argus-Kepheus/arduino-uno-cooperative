@@ -1,6 +1,6 @@
 <!-- doc-id: technical-specification -->
 <!-- language: EN -->
-<!-- content-revision: 2 -->
+<!-- content-revision: 3 -->
 
 # Technical Specification
 
@@ -144,6 +144,7 @@ remain stable during an extended integrated run.
 ## 11. Future work
 
 Open extensions include `TaskScheduler`, AceRoutine, hardware SPI with revised
-pin assignment, direct `PORT` access, watchdog support, priorities, per-task
-jitter, true stack high-water measurement, EEPROM persistence, and other
-AVR-specific optimizations.
+pin assignment, watchdog support, priorities, per-task jitter, true stack
+high-water measurement, EEPROM persistence, and other AVR-specific
+optimizations. Direct `PORT` access is already implemented in `avr_fast_io.h`
+for the blue LEDs, the buttons, and the heartbeat.

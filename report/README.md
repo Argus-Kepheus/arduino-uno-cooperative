@@ -12,11 +12,13 @@ report/
 ├── build.ps1
 ├── README.md
 └── figures/
-    └── README.md
+    ├── README.md
+    └── front-cover.png
 ```
 
-O relatório atual não depende de nenhuma figura externa; a pasta `figures/`
-fica preparada para uma futura captura do circuito Wokwi.
+O relatório atual não depende de nenhuma figura externa. A pasta `figures/`
+guarda `front-cover.png`, a captura do circuito no Wokwi usada no
+[`README.md`](../README.md) da raiz.
 
 ## Compilação no PowerShell
 

@@ -1,6 +1,6 @@
 <!-- doc-id: technical-specification -->
 <!-- language: PT -->
-<!-- content-revision: 2 -->
+<!-- content-revision: 3 -->
 
 # Especificação Técnica
 
@@ -154,6 +154,7 @@ A versão-base deve:
 ## 11. Trabalhos futuros
 
 Ficam abertos: `TaskScheduler`, AceRoutine, SPI de hardware com nova pinagem,
-acesso direto a `PORT`, watchdog, prioridades, jitter por tarefa, high-water
-mark real de pilha, persistência em EEPROM e outras otimizações específicas do
-AVR.
+watchdog, prioridades, jitter por tarefa, high-water mark real de pilha,
+persistência em EEPROM e outras otimizações específicas do AVR. O acesso direto
+a `PORT` já está implementado em `avr_fast_io.h` para os LEDs azuis, os botões
+e o heartbeat.

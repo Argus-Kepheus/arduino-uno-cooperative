@@ -165,7 +165,7 @@ The validator checks:
 A successful result is a **static consistency result**. It does not prove that
 the integrated sketch has executed successfully in Wokwi or on physical
 hardware. Standalone manual hardware checks live under `diagnostics/`; the
-`tests/` namespace is reserved for future non-interactive automated tests.
+`tests/` namespace holds the non-interactive automated tests described below.
 
 ## Automated host tests
 
@@ -185,7 +185,7 @@ contract itself.
 `.github/workflows/repository-validation.yml` mirrors the local validation
 boundary on GitHub-hosted Ubuntu runners.
 
-For pushes to `main`, pull requests and manual dispatch it:
+The workflow is manual only (`workflow_dispatch`). When dispatched, it:
 
 1. checks out the repository;
 2. installs Python;

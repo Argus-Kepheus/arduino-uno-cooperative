@@ -1,6 +1,6 @@
 <!-- doc-id: displays -->
 <!-- language: EN -->
-<!-- content-revision: 2 -->
+<!-- content-revision: 3 -->
 
 # Display Subsystem
 
@@ -15,8 +15,8 @@ The architecture fixes option A:
 <!-- BEGIN GENERATED: display-summary -->
 | Display | Interface | Canonical wiring | Geometry / timing |
 |---|---|---|---|
-| ILI9341 | software SPI | D/C D9, CS D10, MOSI D11, SCK D13 | 240×320 native; rotation 1 -> 320×240 logical |
-| SSD1306 | I2C (hardware) | SDA A4, SCL A5 | 128×64; address 0x3C; refresh 1000 ms |
+| ILI9341 | software SPI | D/C D9, CS D10, MOSI D11, SCK D13 | 240×320 native; rotation 1 -> 320×240 logical; supply 5 V |
+| SSD1306 | I2C (hardware) | SDA A4, SCL A5 | 128×64; address 0x3C; 400 kHz; refresh 1000 ms; supply 5 V |
 <!-- END GENERATED: display-summary -->
 
 <!-- section: ili9341 -->

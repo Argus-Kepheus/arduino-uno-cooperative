@@ -108,20 +108,20 @@ def display_summary(language: str, h: dict, r: dict) -> str:
     tft_geometry = (
         f"{tft['native_resolution_px']['width']}×{tft['native_resolution_px']['height']} native; "
         f"rotation {tft['configured_rotation']} -> "
-        f"{tft['logical_resolution_px']['width']}×{tft['logical_resolution_px']['height']} logical"
+        f"{tft['logical_resolution_px']['width']}×{tft['logical_resolution_px']['height']} logical; supply {tft['supply_v']} V"
         if language == "EN"
         else
         f"{tft['native_resolution_px']['width']}×{tft['native_resolution_px']['height']} nativo; "
         f"rotação {tft['configured_rotation']} -> "
-        f"{tft['logical_resolution_px']['width']}×{tft['logical_resolution_px']['height']} lógico"
+        f"{tft['logical_resolution_px']['width']}×{tft['logical_resolution_px']['height']} lógico; alimentação {tft['supply_v']} V"
     )
     oled_geometry = (
         f"{oled['resolution_px']['width']}×{oled['resolution_px']['height']}; "
-        f"address {oled['address_hex']}; refresh {r['displays']['oled_refresh_period_ms']} ms"
+        f"address {oled['address_hex']}; {b['oled_i2c']['frequency_hz'] // 1000} kHz; refresh {r['displays']['oled_refresh_period_ms']} ms; supply {oled['supply_v']} V"
         if language == "EN"
         else
         f"{oled['resolution_px']['width']}×{oled['resolution_px']['height']}; "
-        f"endereço {oled['address_hex']}; atualização {r['displays']['oled_refresh_period_ms']} ms"
+        f"endereço {oled['address_hex']}; {b['oled_i2c']['frequency_hz'] // 1000} kHz; atualização {r['displays']['oled_refresh_period_ms']} ms; alimentação {oled['supply_v']} V"
     )
     tft_wiring = f"D/C {b['tft_spi']['dc']['arduino_pin']}, CS {b['tft_spi']['cs']['arduino_pin']}, MOSI {b['tft_spi']['mosi']['arduino_pin']}, SCK {b['tft_spi']['sck']['arduino_pin']}"
     oled_wiring = f"SDA {b['oled_i2c']['sda']['arduino_pin']}, SCL {b['oled_i2c']['scl']['arduino_pin']}"

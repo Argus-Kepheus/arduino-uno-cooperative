@@ -1,6 +1,6 @@
 <!-- doc-id: architecture -->
 <!-- language: EN -->
-<!-- content-revision: 4 -->
+<!-- content-revision: 5 -->
 
 # Firmware Architecture
 
@@ -49,8 +49,8 @@ timekeeping and UART, but they are not the application architecture.
   for generators, semantic documentation contracts and source boundaries.
 - **Continuous integration**: `.github/workflows/repository-validation.yml`
   executes generated-artifact checks, host tests, repository validation and a
-  real profile-isolated Arduino Uno compilation on pushes, pull requests and
-  manual dispatch.
+  real profile-isolated Arduino Uno compilation. The workflow is manual only
+  (`workflow_dispatch`).
 
 <!-- section: blue-leds -->
 ## Six independent LEDs
