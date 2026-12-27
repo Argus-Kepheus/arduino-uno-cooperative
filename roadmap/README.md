@@ -19,4 +19,9 @@ This folder does not authorize a change by itself.
 
 | Item | Status |
 | --- | --- |
+| [Context for continuing this project](context.md) | Read first; decisions and state on 2026-12-27 |
+| [Run the integrated acceptance](integrated-acceptance.md) | Pending; Wokwi, Arduino CLI build and manual CI |
+| [Complete the GitHub page and publish a release](github-presence.md) | Header approved and pending; release proposed |
+| [Publish the project on the Arduino Forum](forum-post.md) | Draft ready; the maintainer reviews and publishes |
+| [Review the Spanish text](spanish-review.md) | Pending; needs a person who reads Spanish |
 | [Future work in the technical specification](../docs/EN/technical-specification.md#11-future-work) | Open list kept in the specification |
