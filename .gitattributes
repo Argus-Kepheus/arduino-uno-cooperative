@@ -6,3 +6,4 @@
 *.h linguist-language=C++
 tools/*.py linguist-detectable=false
 tests/*.py linguist-detectable=false
+tools/simulation/*.c linguist-detectable=false

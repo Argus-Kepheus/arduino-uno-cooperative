@@ -11,5 +11,7 @@
 
 ## Roadmap
 
+- Before continuing pending work, read `roadmap/context.md`: current state,
+  decisions, measurements and the order of the next steps.
 - Record planned refactorings and improvements in `roadmap/`, one file per
   item, indexed in `roadmap/README.md`; delete an item once it is resolved.

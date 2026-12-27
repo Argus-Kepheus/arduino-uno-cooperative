@@ -210,6 +210,11 @@ GitHub-hosted environment can resolve the pinned build profile and compile the
 integrated firmware. It still does not prove Wokwi runtime behavior or physical
 Arduino Uno behavior.
 
+## Firmware simulator
+
+[`simulation/`](simulation/README.md) contains an optional simulator that measures the
+compiled firmware and shows the TFT image without Wokwi or a board.
+
 ## Normal edit workflow
 
 For a configuration change:

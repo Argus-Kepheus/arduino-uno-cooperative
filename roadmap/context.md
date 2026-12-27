@@ -53,15 +53,24 @@ the Uno bootloader in place, and never restarted the board during normal runs.
 Splitting the drawing also fixed the event console, which used to stop after the
 first lines because the metrics took every display release.
 
+To repeat these measurements, see [`tools/simulation/`](../tools/simulation/README.md).
+
+The drawing budget (`step_budget_us`) is 3000 µs. With 1000 or 2000 µs the button
+answered at almost the same speed but the screen was updated less often; with
+5000 µs more releases were missed.
+
+## Verified on GitHub
+
+The `Repository validation` workflow passed on 2026-12-27 for commit `bc67238`,
+including the compilation with the pinned Arduino CLI, core and libraries (22760
+bytes of flash, 70%; 889 bytes of static SRAM, 43%):
+[run 52121498804](https://github.com/Argus-Kepheus/arduino-uno-cooperative/actions/runs/52121498804).
+
 ## Not verified
 
-- Nothing was run on Wokwi, on a real board or in GitHub Actions.
-- `tools/build_firmware.py` was not run to the end, because that session could not
-  reach the Arduino package server. The same sketch was compiled with Arduino CLI
-  1.5.1, the pinned core and the pinned libraries, but with the `avr-gcc` 7.3.0 of
-  the Linux distribution: 22760 bytes of flash (70%), 889 bytes of static SRAM
-  (43%), no warnings in the project files.
+- The current firmware was not run on Wokwi or on a real board.
 - The Spanish text was not reviewed by a person.
+- It is not known whether the maintainer ever ran the project on a real board.
 
 ## Decisions
 
@@ -76,6 +85,27 @@ first lines because the metrics took every display release.
 | Hardware SPI | Not now: it needs D12, and every Uno pin is in use |
 | Watchdog | Plain reset mode, because the interrupt mode does not recover a hang with interrupts disabled |
 | License | CC0 1.0, unchanged |
+
+## Remaining future work, assessed on 2026-12-27
+
+| Item | Assessment |
+| --- | --- |
+| Per-task jitter | Feasible; costs some SRAM |
+| Interval saved in EEPROM | Simple, with little benefit |
+| Priorities | Little benefit: a slow task would still delay the others |
+| Hardware SPI | Would speed up the TFT, but needs a free pin |
+| Comparison with `TaskScheduler` and AceRoutine | A separate study |
+| Serial status line | A likely source of the remaining 7 ms callback, because the line is longer than the serial buffer. Not measured separately |
+
+## Related repositories
+
+Reviewed on 2026-12-27 without changes. The maintainer postponed work on them.
+
+- `esp32-asyncio`: documentation in English, Portuguese and Spanish; the root
+  README is in English.
+- `2d-plotter`: the least aligned of the three. The technical specification has 14
+  sections in Portuguese and 10 in English, and there is no language validation.
+  The same approach used here can be applied.
 
 ## Working on this repository
 
