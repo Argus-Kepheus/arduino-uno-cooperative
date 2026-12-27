@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# GitHub language statistics: the project is C++ firmware; the Python files are
+# development tooling.
+*.h linguist-language=C++
+tools/*.py linguist-detectable=false
+tests/*.py linguist-detectable=false
