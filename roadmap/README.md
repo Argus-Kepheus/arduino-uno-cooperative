@@ -19,4 +19,9 @@ This folder does not authorize a change by itself.
 
 | Item | Status |
 | --- | --- |
+| [Correct outdated statements in the documentation](documentation-accuracy.md) | Planned, 2026-12-27 |
+| [Harmonize the English and Portuguese documents](language-harmonization.md) | Planned, 2026-12-27 |
+| [Extend the repository validator](validator-coverage.md) | Planned, 2026-12-27 |
+| [Name the display pipeline stages](display-stage-names.md) | Planned, 2026-12-27 |
+| [Add the Spanish documentation](spanish-documentation.md) | Planned, 2026-12-27 |
 | [Future work in the technical specification](../docs/EN/technical-specification.md#11-future-work) | Open list kept in the specification |
