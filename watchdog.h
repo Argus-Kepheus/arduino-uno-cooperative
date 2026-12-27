@@ -63,7 +63,7 @@ void watchdogStopAtStartup() {
 
 /*
  * True when the last reset was caused by the watchdog. Best effort: the Uno
- * bootloader may clear the flag before the firmware starts.
+ * bootloader in the Arduino core clears the flag before the firmware starts.
  */
 inline bool causedLastReset() {
 

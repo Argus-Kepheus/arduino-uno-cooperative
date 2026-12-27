@@ -3,7 +3,8 @@
 Added: 2026-12-27. Who acts: the maintainer, or a local agent at the
 maintainer's request.
 
-1. Build with the pinned Arduino CLI: `python tools/build_firmware.py`.
+1. Build with the pinned Arduino CLI: `python tools/build_firmware.py`. An
+   equivalent build already passed; see [context.md](context.md).
 2. Compare the [Wokwi project](https://wokwi.com/projects/472743544463123457)
    with this repository and update it if it differs. Wokwi keeps its own copy,
    and on 2026-12-27 `sketch.ino`, `metrics.h`,

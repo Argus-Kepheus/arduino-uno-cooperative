@@ -30,7 +30,7 @@
       ]
     },
     "architecture": {
-      "content_revision": 7,
+      "content_revision": 8,
       "paths": {
         "EN": "docs/EN/architecture.md",
         "PT": "docs/PT/architecture.md",

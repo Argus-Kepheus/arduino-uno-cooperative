@@ -1,6 +1,6 @@
 <!-- doc-id: architecture -->
 <!-- language: PT -->
-<!-- content-revision: 7 -->
+<!-- content-revision: 8 -->
 
 # Arquitetura do Firmware
 
@@ -102,8 +102,9 @@ permanece o canal diagnóstico principal.
 Se um callback nunca retornar, o watchdog de hardware reinicia a placa. Ele é
 ligado no fim de `setup()`, porque o desenho inicial da TFT leva vários segundos,
 mais que o limite. Uma falha durante `setup()`, portanto, não fica coberta.
-Depois do reinício, a serial mostra `Restarted by the watchdog`; o bootloader do
-Uno pode apagar a causa do reset e, nesse caso, a mensagem não aparece.
+Depois do reinício, a serial mostra `Restarted by the watchdog`, a menos que um
+bootloader apague antes a causa do reset. O bootloader do Uno que acompanha o core
+do Arduino faz isso: a placa se recupera, mas a mensagem não aparece.
 
 <!-- section: evolution-policy -->
 ## Política de evolução

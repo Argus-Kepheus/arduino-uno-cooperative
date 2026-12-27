@@ -1,6 +1,6 @@
 <!-- doc-id: architecture -->
 <!-- language: EN -->
-<!-- content-revision: 7 -->
+<!-- content-revision: 8 -->
 
 # Firmware Architecture
 
@@ -99,8 +99,9 @@ If a callback never returns, the hardware watchdog restarts the board. It is
 enabled at the end of `setup()`, because drawing the initial TFT screen takes
 several seconds, longer than the timeout. A failure during `setup()` is therefore
 not covered. After the restart, the serial port shows
-`Restarted by the watchdog`; the Uno bootloader may clear the reset cause, and in
-that case the message does not appear.
+`Restarted by the watchdog`, unless a bootloader clears the reset cause first. The
+Uno bootloader in the Arduino core does so: the board recovers, but the message
+does not appear.
 
 <!-- section: evolution-policy -->
 ## Evolution policy

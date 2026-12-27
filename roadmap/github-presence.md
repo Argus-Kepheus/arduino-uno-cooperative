@@ -37,8 +37,8 @@ git push origin baseline-2026-12-27
 
 ## 4. Release 1.0
 
-Proposed, not yet approved: confirm the version and the notes with the
-maintainer before publishing. Do it after the
+Proposed, not yet approved. The [draft notes](release-1.0-notes.md) are ready:
+confirm the version and the text with the maintainer before publishing. Do it after the
 [integrated acceptance](integrated-acceptance.md), so that people can download a
 stable version that was run.
 
