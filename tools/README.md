@@ -85,7 +85,7 @@ Inputs:
 - `config/avr.json`
 - `config/toolchain.json`
 
-Outputs are generated regions inside selected EN/PT Markdown documents. The
+Outputs are generated regions inside selected EN/PT/ES Markdown documents. The
 generator owns only repeated technical facts; explanatory prose remains manual.
 
 The current generated regions cover baseline technical inventory, pin mapping,

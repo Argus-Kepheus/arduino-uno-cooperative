@@ -10,7 +10,7 @@ controlam seis LEDs azuis independentes, três botões com debounce não
 bloqueante, um LED verde, dois indicadores de atividade, um OLED SSD1306
 diagnóstico, uma TFT ILI9341 principal e instrumentação de tempo e SRAM.
 
-**Documentação completa:** [Português](docs/PT/README.md) · [English](docs/EN/README.md)
+**Documentação completa:** [Português](docs/PT/README.md) · [English](docs/EN/README.md) · [Español](docs/ES/README.md)
 
 **Relatório técnico (Português):** [`report/relatorio.pdf`](report/relatorio.pdf)
 
@@ -38,7 +38,7 @@ diagnóstico, uma TFT ILI9341 principal e instrumentação de tempo e SRAM.
 | `libraries.txt` | Lista gerada de dependências do Wokwi |
 | `tools/` | Geração determinística, validação estática e build Arduino reproduzível |
 | `.github/workflows/` | CI para validação e compilação real do firmware integrado |
-| `docs/EN/` e `docs/PT/` | Documentação técnica bilíngue sob contrato semântico em `docs/metadata.json` |
+| `docs/EN/`, `docs/PT/` e `docs/ES/` | Documentação técnica em inglês, português e espanhol sob contrato semântico em `docs/metadata.json` |
 | `diagnostics/` | Diagnósticos manuais isolados para Wokwi/hardware, governados por `diagnostics/metadata.json` |
 | `tests/` | Suíte automatizada CPython (`unittest`) para regressão host-side |
 | `report/` | Relatório técnico em LaTeX e PDF |
@@ -77,7 +77,7 @@ para `arduino:avr:uno` usando o toolchain pinado de
 
 ## Validação
 
-A consistência estática entre `config/`, artefatos gerados, firmware, circuito e paridade EN/PT pode ser verificada com:
+A consistência estática entre `config/`, artefatos gerados, firmware, circuito e paridade EN/PT/ES pode ser verificada com:
 
 ```text
 python tools/generate_project_config.py --check
@@ -91,7 +91,7 @@ A pasta `diagnostics/` contém sketches independentes que isolam partes do
 hardware (LEDs, botões, displays, escalonador). Eles são diagnósticos manuais e
 não substituem a validação integrada. O namespace `tests/` contém regressões host-side automatizadas e não
 interativas. Para aceitação completa, use
-`docs/PT/validation-checklist.md` (ou `docs/EN/validation-checklist.md`).
+`docs/PT/validation-checklist.md` (também em `docs/EN/` e `docs/ES/`).
 
 ## Limitações
 

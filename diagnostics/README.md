@@ -45,5 +45,6 @@ A successful diagnostic is evidence about the subsystem observed during that
 run; it is not proof that the integrated application passes.
 
 For integrated acceptance, also use
-[`docs/EN/validation-checklist.md`](../docs/EN/validation-checklist.md) or
-[`docs/PT/validation-checklist.md`](../docs/PT/validation-checklist.md).
+[`docs/EN/validation-checklist.md`](../docs/EN/validation-checklist.md),
+[`docs/PT/validation-checklist.md`](../docs/PT/validation-checklist.md) or
+[`docs/ES/validation-checklist.md`](../docs/ES/validation-checklist.md).

@@ -36,7 +36,7 @@ config/avr.json ──────┘
 
 config/toolchain.json ───> tools/generate_libraries.py ──> libraries.txt
 
-config/*.json ────────────> tools/generate_docs.py ──> generated EN/PT regions
+config/*.json ────────────> tools/generate_docs.py ──> generated EN/PT/ES regions
 ```
 
 `project_config.h` is now a generated artifact and contains an explicit

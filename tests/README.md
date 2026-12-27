@@ -17,8 +17,9 @@ The suite uses only the Python standard library.
 - `test_config_generation.py` checks deterministic generated artifacts,
   pinned build-profile rendering, and negative configuration cases that must be
   rejected.
-- `test_documentation_contract.py` checks EN/PT semantic metadata and
-  byte-exact generated documentation regions.
+- `test_documentation_contract.py` checks EN/PT/ES semantic metadata, equal
+  section structure across languages and byte-exact generated documentation
+  regions.
 - `test_source_contracts.py` checks AVR/source boundaries, canonical runtime
   consumption, the diagnostics/tests split, generated-header markers, and the
   CI test step.

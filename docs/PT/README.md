@@ -1,10 +1,10 @@
 <!-- doc-id: project-overview -->
 <!-- language: PT -->
-<!-- content-revision: 3 -->
+<!-- content-revision: 4 -->
 
 # arduino-uno-cooperative
 
-**Idioma:** [English](../EN/README.md) | [Português](README.md)
+**Idioma:** [English](../EN/README.md) | [Português](README.md) | [Español](../ES/README.md)
 
 Projeto para Arduino Uno R3 / ATmega328P que explora concorrência cooperativa
 sem RTOS, sem threads e sem `TaskScheduler`. A aplicação preserva seis tarefas

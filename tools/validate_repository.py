@@ -38,7 +38,7 @@ CI_WORKFLOW_PATH = ROOT / ".github" / "workflows" / "repository-validation.yml"
 sys.path.insert(0, str(ROOT / "tools"))
 from build_firmware import render_build_profile  # noqa: E402
 from generate_avr_contracts import render_avr_contracts  # noqa: E402
-from generate_docs import render_file, target_files  # noqa: E402
+from generate_docs import LANGUAGES, render_file, target_files  # noqa: E402
 from generate_libraries import render_libraries  # noqa: E402
 from generate_project_config import render_project_config  # noqa: E402
 
@@ -644,11 +644,15 @@ def check_documentation_parity(metadata: dict) -> None:
     elif languages.get(canonical, {}).get("role") != "canonical":
         fail("Canonical documentation language must declare role=canonical")
 
-    if set(languages) != {"EN", "PT"}:
-        fail("Wave 4 documentation contract must contain exactly EN and PT")
+    if set(languages) != set(LANGUAGES):
+        fail(
+            "docs/metadata.json languages differ from the languages supported "
+            f"by tools/generate_docs.py: {', '.join(LANGUAGES)}"
+        )
 
-    if languages.get("PT", {}).get("role") != "translation":
-        fail("PT documentation language must declare role=translation")
+    for language, spec in languages.items():
+        if language != canonical and spec.get("role") != "translation":
+            fail(f"{language} documentation language must declare role=translation")
 
     documents = metadata.get("documents", {})
     if not documents:

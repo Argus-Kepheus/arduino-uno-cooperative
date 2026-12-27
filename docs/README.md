@@ -1,7 +1,8 @@
-# Documentation / Documentação
+# Documentation / Documentação / Documentación
 
 - [English](EN/README.md)
 - [Português](PT/README.md)
+- [Español](ES/README.md)
 
 This directory contains the maintained multilingual technical documentation for
 `arduino-uno-cooperative`.
@@ -9,10 +10,13 @@ This directory contains the maintained multilingual technical documentation for
 Esta pasta contém a documentação técnica multilíngue mantida do
 `arduino-uno-cooperative`.
 
+Esta carpeta contiene la documentación técnica multilingüe mantenida de
+`arduino-uno-cooperative`.
+
 ## Language governance
 
 - **English (EN)** is the canonical narrative language.
-- **Portuguese (PT-BR)** is a maintained translation.
+- **Portuguese (PT-BR)** and **Spanish (ES)** are maintained translations.
 - Technical configuration facts remain canonical under `config/`; the
   documentation explains them but does not become a competing configuration
   source.
@@ -27,7 +31,7 @@ Each maintained document begins with:
 
 ```text
 <!-- doc-id: ... -->
-<!-- language: EN or PT -->
+<!-- language: EN, PT or ES -->
 <!-- content-revision: ... -->
 ```
 
@@ -45,8 +49,8 @@ and:
 ## Ordem de registro
 ```
 
-This means EN/PT headings and prose may be natural in each language while both
-documents still expose the same required concepts.
+This means headings and prose may be natural in each language while all
+versions still expose the same required concepts.
 
 For each `doc-id`, `docs/metadata.json` defines:
 
@@ -55,19 +59,19 @@ For each `doc-id`, `docs/metadata.json` defines:
 - the required semantic-section sequence.
 
 A change that materially changes one document must update the corresponding
-translation and advance the shared revision together.
+translations and advance the shared revision together.
 
 ## Current document set
 
-| doc-id | EN | PT |
-|---|---|---|
-| `project-overview` | `EN/README.md` | `PT/README.md` |
-| `architecture` | `EN/architecture.md` | `PT/architecture.md` |
-| `displays` | `EN/displays.md` | `PT/displays.md` |
-| `pinout` | `EN/pinout.md` | `PT/pinout.md` |
-| `scheduler` | `EN/scheduler.md` | `PT/scheduler.md` |
-| `technical-specification` | `EN/technical-specification.md` | `PT/technical-specification.md` |
-| `validation-checklist` | `EN/validation-checklist.md` | `PT/validation-checklist.md` |
+| doc-id | EN | PT | ES |
+|---|---|---|---|
+| `project-overview` | `EN/README.md` | `PT/README.md` | `ES/README.md` |
+| `architecture` | `EN/architecture.md` | `PT/architecture.md` | `ES/architecture.md` |
+| `displays` | `EN/displays.md` | `PT/displays.md` | `ES/displays.md` |
+| `pinout` | `EN/pinout.md` | `PT/pinout.md` | `ES/pinout.md` |
+| `scheduler` | `EN/scheduler.md` | `PT/scheduler.md` | `ES/scheduler.md` |
+| `technical-specification` | `EN/technical-specification.md` | `PT/technical-specification.md` | `ES/technical-specification.md` |
+| `validation-checklist` | `EN/validation-checklist.md` | `PT/validation-checklist.md` | `ES/validation-checklist.md` |
 
 ## Validation
 
@@ -81,7 +85,7 @@ The repository validator rejects:
 
 - a missing registered document;
 - an incorrect `doc-id` or language marker;
-- EN/PT revision drift;
+- revision drift between languages;
 - a missing, extra, duplicated or reordered required semantic section;
 - a section whose number of headings, list items, checklist items, table rows or
   code lines differs from the canonical English document;
@@ -90,7 +94,7 @@ The repository validator rejects:
 
 ## Generated technical regions
 
-Wave 5 removes manual maintenance of frequently repeated configuration facts.
+Frequently repeated configuration facts are generated, not maintained by hand.
 Generated regions use:
 
 ```text
@@ -123,7 +127,7 @@ python tools/validate_repository.py
 ```
 
 The validator checks generated regions byte-for-byte and also preserves the
-EN/PT semantic-parity contract.
+multilingual semantic-parity contract.
 
 
 ## Diagnostics and automated tests

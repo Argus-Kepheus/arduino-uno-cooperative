@@ -9,14 +9,19 @@
     "PT": {
       "locale": "pt-BR",
       "role": "translation"
+    },
+    "ES": {
+      "locale": "es",
+      "role": "translation"
     }
   },
   "documents": {
     "project-overview": {
-      "content_revision": 3,
+      "content_revision": 4,
       "paths": {
         "EN": "docs/EN/README.md",
-        "PT": "docs/PT/README.md"
+        "PT": "docs/PT/README.md",
+        "ES": "docs/ES/README.md"
       },
       "required_sections": [
         "baseline-architecture",
@@ -28,7 +33,8 @@
       "content_revision": 5,
       "paths": {
         "EN": "docs/EN/architecture.md",
-        "PT": "docs/PT/architecture.md"
+        "PT": "docs/PT/architecture.md",
+        "ES": "docs/ES/architecture.md"
       },
       "required_sections": [
         "overview",
@@ -44,7 +50,8 @@
       "content_revision": 4,
       "paths": {
         "EN": "docs/EN/displays.md",
-        "PT": "docs/PT/displays.md"
+        "PT": "docs/PT/displays.md",
+        "ES": "docs/ES/displays.md"
       },
       "required_sections": [
         "strategy",
@@ -60,7 +67,8 @@
       "content_revision": 2,
       "paths": {
         "EN": "docs/EN/pinout.md",
-        "PT": "docs/PT/pinout.md"
+        "PT": "docs/PT/pinout.md",
+        "ES": "docs/ES/pinout.md"
       },
       "required_sections": [
         "tft",
@@ -75,7 +83,8 @@
       "content_revision": 3,
       "paths": {
         "EN": "docs/EN/scheduler.md",
-        "PT": "docs/PT/scheduler.md"
+        "PT": "docs/PT/scheduler.md",
+        "ES": "docs/ES/scheduler.md"
       },
       "required_sections": [
         "model",
@@ -93,7 +102,8 @@
       "content_revision": 4,
       "paths": {
         "EN": "docs/EN/technical-specification.md",
-        "PT": "docs/PT/technical-specification.md"
+        "PT": "docs/PT/technical-specification.md",
+        "ES": "docs/ES/technical-specification.md"
       },
       "required_sections": [
         "purpose",
@@ -115,7 +125,8 @@
       "content_revision": 2,
       "paths": {
         "EN": "docs/EN/validation-checklist.md",
-        "PT": "docs/PT/validation-checklist.md"
+        "PT": "docs/PT/validation-checklist.md",
+        "ES": "docs/ES/validation-checklist.md"
       },
       "required_sections": [
         "build-startup",

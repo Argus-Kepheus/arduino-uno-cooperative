@@ -1,10 +1,10 @@
 <!-- doc-id: project-overview -->
 <!-- language: EN -->
-<!-- content-revision: 3 -->
+<!-- content-revision: 4 -->
 
 # arduino-uno-cooperative
 
-**Language:** [English](README.md) | [Português](../PT/README.md)
+**Language:** [English](README.md) | [Português](../PT/README.md) | [Español](../ES/README.md)
 
 Arduino Uno R3 / ATmega328P project exploring cooperative concurrency without
 an RTOS, threads, or `TaskScheduler`. The application preserves six independent
