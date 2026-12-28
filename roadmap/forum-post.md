@@ -10,8 +10,8 @@ approval of the final text.
 - Before publishing, ask the maintainer whether the project was ever run on a
   real board. The text assumes that it was not.
 - Attach `report/figures/front-cover.png`.
-- Publish after the [GitHub page](github-presence.md) is complete, because the
-  post sends people there.
+- Publish after [release 1.0](github-presence.md), because the post sends people
+  to the repository.
 
 ## Title
 

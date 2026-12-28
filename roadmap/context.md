@@ -29,7 +29,8 @@ instead of repeating the tests.
 
 - Split the TFT and OLED drawing into units of a few milliseconds.
 - Added the hardware watchdog (`watchdog.h`) and the stack high-water mark
-  (`stack_monitor.h`). The original baseline is commit `306c274`.
+  (`stack_monitor.h`). The original baseline is commit `306c274`,
+  tagged `baseline-2026-12-27`.
 
 ## Simulation results
 
@@ -126,20 +127,20 @@ python -m unittest discover -s tests -p "test_*.py" -v
 python tools/validate_repository.py
 ```
 
-## Next session: Monday, 2026-12-28
+## Next steps
+
+The GitHub description, website, topics and baseline tag were done on 2026-12-28.
 
 In this order, on a computer:
 
-1. Fill in the description, website and topics on GitHub, and push the baseline
-   tag: [github-presence.md](github-presence.md), steps 1 to 3.
-2. Update the Wokwi project with the current files and run the
+1. Update the Wokwi project with the current files and run the
    [integrated acceptance](integrated-acceptance.md).
-3. Take a new screenshot on Wokwi and replace `report/figures/front-cover.png`.
+2. Take a new screenshot on Wokwi and replace `report/figures/front-cover.png`.
    The current one shows the old screen, with overlapping text and an event list
    that stopped. The READMEs use the same file; the report PDF keeps its own copy
    until a new revision.
-4. Approve and publish [release 1.0](release-1.0-notes.md).
-5. Create the forum account, review the text and publish the
+3. Approve and publish [release 1.0](release-1.0-notes.md).
+4. Create the forum account, review the text and publish the
    [forum post](forum-post.md).
 
 At any time: the [Spanish review](spanish-review.md).

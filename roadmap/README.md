@@ -21,7 +21,7 @@ This folder does not authorize a change by itself.
 | --- | --- |
 | [Context for continuing this project](context.md) | Read first; decisions and state on 2026-12-27 |
 | [Run the integrated acceptance](integrated-acceptance.md) | Pending; Wokwi run. CI passed on 2026-12-27 |
-| [Complete the GitHub page and publish a release](github-presence.md) | Header approved and pending; release proposed |
+| [Publish release 1.0 on GitHub](github-presence.md) | Proposed; after the integrated acceptance |
 | [Notes for release 1.0](release-1.0-notes.md) | Draft; needs the maintainer's approval |
 | [Publish the project on the Arduino Forum](forum-post.md) | Draft ready; the maintainer reviews and publishes |
 | [Review the Spanish text](spanish-review.md) | Pending; needs a person who reads Spanish |
