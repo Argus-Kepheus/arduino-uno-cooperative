@@ -4,10 +4,11 @@ Added: 2026-12-27. Who acts: the maintainer, or a local agent at the
 maintainer's request.
 
 1. Compare the [Wokwi project](https://wokwi.com/projects/472743544463123457)
-   with this repository and update it if it differs. Wokwi keeps its own copy,
-   and on 2026-12-27 `sketch.ino`, `metrics.h`,
-   `project_config.h`, `tft_dashboard.h` and `oled_status.h` changed and
-   `watchdog.h` and `stack_monitor.h` were added. The project needs `sketch.ino`,
+   with this repository and update it if it differs. Wokwi keeps its own copy.
+   Compared on 2026-12-28: its firmware is still the initial commit `85d6bd4`,
+   without `avr_contracts.h`, `avr_fast_io.h`, `stack_monitor.h` and
+   `watchdog.h`. Its `diagram.json` had a better TFT layout, which was copied to
+   this repository. The project needs `sketch.ino`,
    `diagram.json`, `libraries.txt` and every `.h` file in the root of this
    repository. To put them in one file:
 
